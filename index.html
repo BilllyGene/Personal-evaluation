@@ -28,7 +28,7 @@
       var ctl=('AbortController' in window)?new AbortController():null, tm=ctl?setTimeout(function(){ctl.abort();},60000):0;
       return fetch(c.url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({key:c.key,fn:name,args:args}),signal:ctl?ctl.signal:undefined})
-      .catch(function(e){ clearTimeout(tm); throw {message:(e&&e.name==='AbortError')?'Your sheet took over a minute to answer. Check your connection and try again.':'No connection. Check your internet and try again.'}; })
+      .catch(function(e){ clearTimeout(tm); throw {message:(e&&e.name==='AbortError')?'Your sheet took over a minute to answer. Check your connection and try again.':(navigator.onLine===false?'No internet on this phone. Connect and try again.':'Google did not let the app through to your data door. In Apps Script, check the Data door deployment: Execute as Me, Who has access Anyone, and that this is its link.')}; })
       .then(function(r){ clearTimeout(tm); if(!r.ok)throw {message:'The data door answered '+r.status+'. Check your connection and try again.'}; return r.text(); })
       .then(function(t){
         var o; try{ o=JSON.parse(t); }catch(e){ throw {message:/<html/i.test(t)?'The data door link is not right, or its access is not "Anyone".':'The data door sent something unreadable.', door:true}; }
@@ -68,7 +68,7 @@
       function draw(){
         var c=cfg(), d=document.createElement('div');
         d.id='apiSetup';
-        d.style.cssText='position:fixed;inset:0;z-index:2000;background:#071A26;color:#E6F3FA;font-family:Outfit,-apple-system,system-ui,sans-serif;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 40px';
+        d.style.cssText='position:fixed;inset:0;z-index:2000;background:#071A26;color:#E6F3FA;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 40px';
         d.innerHTML='<div style="max-width:460px;margin:0 auto">'+
           '<svg width="64" height="64" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="40" fill="#0E2836"/><circle cx="100" cy="90" r="52" fill="none" stroke="#1D4257" stroke-width="12"/><circle cx="100" cy="90" r="52" fill="none" stroke="#4FC3E8" stroke-width="12" stroke-linecap="round" stroke-dasharray="246.6 82.2" transform="rotate(-90 100 90)"/><polyline points="80,90 95,106 122,76" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
           '<h1 style="font-size:24px;margin:16px 0 6px">Connect this phone</h1>'+
@@ -116,7 +116,7 @@
     setTimeout(function(){
       if(window.PE_READY||document.getElementById('apiSetup'))return;
       var d=document.createElement('div');
-      d.style.cssText='position:fixed;inset:0;z-index:2100;background:#071A26;color:#E6F3FA;font-family:Outfit,-apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 60px) 24px;text-align:center';
+      d.style.cssText='position:fixed;inset:0;z-index:2100;background:#071A26;color:#E6F3FA;font-family:"Plus Jakarta Sans",-apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 60px) 24px;text-align:center';
       d.innerHTML='<h1 style="font-size:22px;margin:0 0 10px">Taking long to open</h1><p style="color:#9FBBCB;font-size:15px;line-height:1.5;margin:0 auto 24px;max-width:360px">Try again first. If it still does not open, Repair clears only this phone\'s stored copy of the app. Your sheet is never touched.</p>'+
         '<div style="display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto"><button id="peRetry" style="min-height:52px;border-radius:26px;font-size:16px;font-weight:800;border:0;background:#4FC3E8;color:#062230">Try again</button>'+
         '<button id="peRepair" style="min-height:52px;border-radius:26px;font-size:16px;font-weight:700;border:1px solid #23506A;background:transparent;color:#E6F3FA">Repair the app</button></div>';
@@ -134,7 +134,7 @@
   <base target="_top">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     /* Personal Evaluation: "deep ocean" look. Dark blue ground, aqua for the one main action. */
     :root{
@@ -144,7 +144,7 @@
       --bubble:#C8323A;
       --red:#FF9A92; --red-bg:#2B151A; --red-line:#6B2A31;
       --amber:#F4CE74; --amber-bg:#2C2610; --amber-line:#6A5620;
-      --font:'Outfit',-apple-system,system-ui,sans-serif;
+      --font:'Plus Jakarta Sans',-apple-system,system-ui,sans-serif;
     }
     *{box-sizing:border-box}
     html{background:var(--bg);color-scheme:dark}
@@ -262,7 +262,7 @@
     .legend span{display:flex;align-items:center;gap:6px}
     .legend i{display:inline-block;width:18px}
     .legend i.a{height:3px;border-radius:2px;background:var(--aqua)} .legend i.b{height:0;border-top:2px dashed #8FA9B8}
-    svg text{font-family:'Outfit',-apple-system,system-ui,sans-serif}
+    svg text{font-family:'Plus Jakarta Sans',-apple-system,system-ui,sans-serif}
     details.nums{margin-top:8px;border-top:1px solid var(--line)}
     details.nums summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--aqua);cursor:pointer;list-style:none}
     details.nums summary::-webkit-details-marker{display:none}
@@ -453,6 +453,71 @@
     }
 
     @media (max-width:350px){.arow-top .an{flex-basis:92px;width:92px}.top-title{font-size:21px}.hero{gap:12px;padding:14px}}
+
+    /* ===================================================================
+     * AHAVAH LOOK (29 Nov): the same shapes, spacing and type as the Ahavah
+     * app, in Personal Evaluation's own deep-ocean colours.
+     * Placed last so it wins over the older rules above.
+     * =================================================================== */
+    body{font-size:16px;letter-spacing:-.005em;touch-action:manipulation}
+    button,.nav,.chip,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+    h1{font-size:26px;letter-spacing:-.02em}
+    h3{font-size:17px;font-weight:800;color:var(--text);margin:28px 4px 12px;letter-spacing:-.01em}
+    .card h3{font-size:17px}
+
+    /* top bar: big bold name, round button */
+    .topbar{background:linear-gradient(var(--bg) 78%,rgba(7,26,38,0))}
+    .topbar-in{padding:14px 18px 14px;gap:14px}
+    .brand{min-width:0}
+    .top-title{font-size:23px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-date{font-size:13px;font-weight:500}
+    .bell-btn{flex:0 0 50px;width:50px;height:50px;min-height:50px;border:none;border-radius:50%;background:var(--card)}
+    #appLogo{width:44px;height:44px;flex-basis:44px;border-radius:14px}
+
+    /* cards: soft, rounded, no hard lines */
+    .card,.stat{border-color:transparent;border-radius:26px}
+    .card{padding:20px}
+    .grid2{gap:12px}
+    .stat{padding:18px 20px 20px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px}
+    .stat-label{font-size:14.5px;font-weight:500;margin:0;color:var(--muted)}
+    .stat-value{font-size:34px;letter-spacing:-.03em}
+    .stat-value.long{font-size:21px}
+    .hero{border-radius:28px;padding:22px 20px}
+    .hero .big{font-size:22px;font-weight:800;letter-spacing:-.02em}
+    .today{padding:18px 20px 8px}
+
+    /* pills */
+    .tag{border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+    button{font-weight:700}
+    button.big{min-height:58px;border-radius:30px}
+    .filters select{min-height:46px;border-radius:999px;background-color:var(--card);font-weight:700}
+    input,select,textarea{border-radius:16px;border-color:transparent;background:var(--field)}
+    textarea{border-radius:18px}
+
+    /* the switch between choices (like Me / Ministry) */
+    .seg{border:none;border-radius:999px;padding:6px;background:var(--card)}
+    .seg button{min-height:54px;border-radius:999px;font-size:15px}
+
+    /* the floating bar at the bottom */
+    .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(100% - 20px);max-width:520px;border-radius:40px;padding:7px;
+      background:rgba(14,40,54,.80);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+      border:1px solid rgba(79,195,232,.16);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+    .nav button{min-height:64px;border-radius:32px;font-size:13px;font-weight:600;gap:5px;color:var(--sec);transition:background .18s,color .18s}
+    .nav button svg{width:25px;height:25px}
+    .nav button.on{background:rgba(79,195,232,.15);color:var(--aqua);font-weight:800}
+
+    /* sheets, lists, back buttons */
+    .modal{border:none;border-radius:30px 30px 0 0;padding:24px 18px calc(env(safe-area-inset-bottom,0px) + 26px)}
+    .modal h2{font-size:21px;letter-spacing:-.02em}
+    .list{padding:6px 10px}
+    .list .ic{border:none;background:var(--bar);width:44px;height:44px;flex-basis:44px;border-radius:50%}
+    .back{border:none;width:46px;height:46px;flex-basis:46px;border-radius:50%}
+    .notif{border-radius:24px;border-color:rgba(79,195,232,.16)}
+    .note{border-radius:20px}
+
+    /* a screen being swiped back follows your finger */
+    .swiping{box-shadow:-18px 0 30px rgba(0,0,0,.45);will-change:transform}
   </style>
 </head>
 <body>
@@ -548,7 +613,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-d</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-e</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -722,9 +787,74 @@ function opt(v,l,sel){return '<option value="'+h(v)+'"'+(sel?' selected':'')+'>'
 showTopDate(); renderMenu();
 /* SPEED: the phone keeps the last screen it showed, so the app opens at once and updates quietly behind. */
 function store(k,v){ try{ if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ===================================================================
+ * GESTURES (29 Nov): go back like a regular app.
+ *  - Installed on an iPhone home screen: slide from the left edge to the right.
+ *  - Android back button or gesture, and Safari's own swipe: the same "back".
+ * "Back" closes what is open first (a sheet, the bell), then uses the screen's
+ * own back button, then returns to the screen you were on before.
+ * =================================================================== */
+var VIEW_STACK=[];
+(function(){
+  var orig=showView;
+  showView=function(v){
+    if(VIEW&&VIEW!==v){
+      if(VIEW_STACK.length&&VIEW_STACK[VIEW_STACK.length-1]===v)VIEW_STACK.pop();   // going back where you came from
+      else { VIEW_STACK.push(VIEW); if(VIEW_STACK.length>30)VIEW_STACK.shift(); }
+    }
+    return orig(v);
+  };
+})();
+function openSheets(){ return [].slice.call(document.querySelectorAll('.modal-bg')).filter(function(m){return !m.classList.contains('hidden');}); }
+function bellOpen(){ var b=document.getElementById('bell'); return b&&!b.classList.contains('hidden'); }
+function screenBack(){ var cur=document.getElementById('v-'+VIEW), b=cur&&cur.querySelector('button.back'); return b&&b.offsetParent!==null?b:null; }
+function canGoBack(){ return openSheets().length>0||bellOpen()||!!screenBack()||VIEW_STACK.length>0; }
+function goBack(){
+  var m=openSheets(); if(m.length){ m[m.length-1].classList.add('hidden'); return true; }
+  if(bellOpen()){ toggleBell(); return true; }
+  var b=screenBack(); if(b){ b.click(); return true; }
+  if(VIEW_STACK.length){ showView(VIEW_STACK[VIEW_STACK.length-1]); return true; }
+  return false;
+}
+/* the thing that slides away with your finger */
+function swipeTarget(){ var m=openSheets(); if(m.length)return m[m.length-1].querySelector('.modal')||m[m.length-1]; if(bellOpen())return document.getElementById('bell'); return document.getElementById('v-'+VIEW); }
+
+/* Android back, Safari swipe: the browser's own "back" lands here */
+if(window.PE_ON_GITHUB&&window.history&&history.pushState){
+  try{ history.replaceState({pe:'base'},''); history.pushState({pe:'top'},''); }catch(e){}
+  window.addEventListener('popstate',function(){ if(goBack()){ try{ history.pushState({pe:'top'},''); }catch(e){} } });
+}
+
+/* iPhone home-screen app: no browser around it, so the app draws the swipe itself */
+(function(){
+  if(!(window.PE_ON_GITHUB&&window.navigator.standalone===true))return;
+  var sx=0,sy=0,dx=0,t0=0,on=false,el=null,W=window.innerWidth;
+  function settle(back){
+    if(!el){ if(back)goBack(); return; }
+    var e=el; e.style.transition='transform .2s ease-out';
+    e.style.transform=back?'translateX('+W+'px)':'';
+    setTimeout(function(){ if(back)goBack(); e.style.transition='none'; e.style.transform=''; e.classList.remove('swiping'); setTimeout(function(){e.style.transition='';},30); },back?200:210);
+    el=null;
+  }
+  document.addEventListener('touchstart',function(e){
+    on=false; if(e.touches.length!==1)return;
+    var t=e.touches[0]; if(t.clientX>26||!canGoBack())return;
+    on=true; sx=t.clientX; sy=t.clientY; dx=0; t0=Date.now(); W=window.innerWidth; el=swipeTarget();
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!on)return;
+    var t=e.touches[0]; dx=Math.max(0,t.clientX-sx); var dy=Math.abs(t.clientY-sy);
+    if(dx<12&&dy>12){ on=false; settle(false); return; }      // scrolling up or down, not a swipe
+    if(el){ el.classList.add('swiping'); el.style.transition='none'; el.style.transform='translateX('+dx+'px)'; }
+  },{passive:true});
+  function end(){ if(!on)return; on=false; var fast=dx>45&&Date.now()-t0<260; settle(dx>W*0.33||fast); }
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',function(){ if(on){ on=false; settle(false); } },{passive:true});
+})();
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-d · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
