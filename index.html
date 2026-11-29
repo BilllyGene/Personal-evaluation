@@ -618,7 +618,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-f</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-g</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -825,8 +825,11 @@ function goBack(){
 /* the thing that slides away with your finger */
 function swipeTarget(){ var m=openSheets(); if(m.length)return m[m.length-1].querySelector('.modal')||m[m.length-1]; if(bellOpen())return document.getElementById('bell'); return document.getElementById('v-'+VIEW); }
 
-/* Android back, Safari swipe: the browser's own "back" lands here */
-if(window.PE_ON_GITHUB&&window.history&&history.pushState){
+/* Android back button or gesture: the browser's own "back" lands here.
+   NOT on iPhone: there, a page with a "back" step gets iOS's own swipe, which slides the
+   whole app off the screen. iPhone uses the small arrow below instead. */
+var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(window.PE_ON_GITHUB&&!IS_IOS&&window.history&&history.pushState){
   try{ history.replaceState({pe:'base'},''); history.pushState({pe:'top'},''); }catch(e){}
   window.addEventListener('popstate',function(){ if(goBack()){ try{ history.pushState({pe:'top'},''); }catch(e){} } });
 }
@@ -861,7 +864,7 @@ if(window.PE_ON_GITHUB&&window.history&&history.pushState){
 })();
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-g · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
