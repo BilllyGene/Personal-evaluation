@@ -461,7 +461,7 @@
      * =================================================================== */
     body{font-size:16px;letter-spacing:-.005em;touch-action:manipulation}
     button,.nav,.chip,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
     h1{font-size:26px;letter-spacing:-.02em}
     h3{font-size:17px;font-weight:800;color:var(--text);margin:28px 4px 12px;letter-spacing:-.01em}
     .card h3{font-size:17px}
@@ -500,11 +500,12 @@
     .seg button{min-height:54px;border-radius:999px;font-size:15px}
 
     /* the floating bar at the bottom */
-    .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(100% - 20px);max-width:520px;border-radius:40px;padding:7px;
-      background:rgba(14,40,54,.80);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
-      border:1px solid rgba(79,195,232,.16);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
-    .nav button{min-height:64px;border-radius:32px;font-size:13px;font-weight:600;gap:5px;color:var(--sec);transition:background .18s,color .18s}
-    .nav button svg{width:25px;height:25px}
+    /* the floating bar: standard size, sitting where other apps' bars sit (just above the home line) */
+    .nav{bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px));width:calc(100% - 32px);max-width:440px;border-radius:32px;padding:4px;
+      background:rgba(14,40,54,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+      border:1px solid rgba(79,195,232,.16);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+    .nav button{min-height:52px;border-radius:26px;font-size:10.5px;font-weight:600;gap:2px;color:var(--sec);letter-spacing:0;transition:background .18s,color .18s}
+    .nav button svg{width:22px;height:22px}
     .nav button.on{background:rgba(79,195,232,.15);color:var(--aqua);font-weight:800}
 
     /* sheets, lists, back buttons */
@@ -517,7 +518,11 @@
     .note{border-radius:20px}
 
     /* a screen being swiped back follows your finger */
-    .swiping{box-shadow:-18px 0 30px rgba(0,0,0,.45);will-change:transform}
+    /* swipe back: the page stays still; a small arrow comes out from the left edge */
+    #backHint{position:fixed;left:0;top:50%;z-index:60;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--card2,#14384A);
+      color:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);
+      transform:translateX(-56px);opacity:0;pointer-events:none;transition:background .15s,color .15s}
+    #backHint.ready{background:var(--aqua);color:var(--ink)}
   </style>
 </head>
 <body>
@@ -613,7 +618,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-e</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-f</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -826,35 +831,37 @@ if(window.PE_ON_GITHUB&&window.history&&history.pushState){
   window.addEventListener('popstate',function(){ if(goBack()){ try{ history.pushState({pe:'top'},''); }catch(e){} } });
 }
 
-/* iPhone home-screen app: no browser around it, so the app draws the swipe itself */
+/* iPhone home-screen app: no browser around it, so the app gives its own swipe.
+ * The page does NOT move. Slide from the left edge: a small arrow comes out and
+ * turns blue once you have slid far enough (about a thumb's width). Let go and
+ * you go back. Slide less, or mostly up or down, and nothing happens. */
 (function(){
   if(!(window.PE_ON_GITHUB&&window.navigator.standalone===true))return;
-  var sx=0,sy=0,dx=0,t0=0,on=false,el=null,W=window.innerWidth;
-  function settle(back){
-    if(!el){ if(back)goBack(); return; }
-    var e=el; e.style.transition='transform .2s ease-out';
-    e.style.transform=back?'translateX('+W+'px)':'';
-    setTimeout(function(){ if(back)goBack(); e.style.transition='none'; e.style.transform=''; e.classList.remove('swiping'); setTimeout(function(){e.style.transition='';},30); },back?200:210);
-    el=null;
-  }
+  var EDGE=36, GO=64, sx=0,sy=0,dx=0,on=false,decided=false,hint=null;
+  function arrow(){ if(hint)return hint; hint=document.createElement('div'); hint.id='backHint'; hint.setAttribute('aria-hidden','true');
+    hint.innerHTML=svgIcon('<path d="M15 5l-7 7 7 7"/>',22,2.6); document.body.appendChild(hint); return hint; }
+  function show(x,y){ var e=arrow(), pull=Math.min(x,GO*1.4);
+    e.style.top=y+'px'; e.style.opacity=Math.min(1,pull/30);
+    e.style.transform='translateX('+(-56+pull*0.9)+'px)'; e.classList.toggle('ready',x>=GO); }
+  function hide(){ if(!hint)return; hint.style.transition='transform .18s ease-out,opacity .18s'; hint.style.transform='translateX(-56px)'; hint.style.opacity='0'; hint.classList.remove('ready');
+    setTimeout(function(){ if(hint)hint.style.transition=''; },200); }
   document.addEventListener('touchstart',function(e){
-    on=false; if(e.touches.length!==1)return;
-    var t=e.touches[0]; if(t.clientX>26||!canGoBack())return;
-    on=true; sx=t.clientX; sy=t.clientY; dx=0; t0=Date.now(); W=window.innerWidth; el=swipeTarget();
+    on=false; decided=false; if(e.touches.length!==1)return;
+    var t=e.touches[0]; if(t.clientX>EDGE||!canGoBack())return;
+    on=true; sx=t.clientX; sy=t.clientY; dx=0;
   },{passive:true});
   document.addEventListener('touchmove',function(e){
     if(!on)return;
-    var t=e.touches[0]; dx=Math.max(0,t.clientX-sx); var dy=Math.abs(t.clientY-sy);
-    if(dx<12&&dy>12){ on=false; settle(false); return; }      // scrolling up or down, not a swipe
-    if(el){ el.classList.add('swiping'); el.style.transition='none'; el.style.transform='translateX('+dx+'px)'; }
+    var t=e.touches[0], mx=t.clientX-sx, my=Math.abs(t.clientY-sy);
+    if(!decided){ if(my>10&&my>mx){ on=false; return; } if(mx>8)decided=true; else return; }   // up/down means scrolling
+    dx=Math.max(0,mx); show(dx,t.clientY);
   },{passive:true});
-  function end(){ if(!on)return; on=false; var fast=dx>45&&Date.now()-t0<260; settle(dx>W*0.33||fast); }
-  document.addEventListener('touchend',end,{passive:true});
-  document.addEventListener('touchcancel',function(){ if(on){ on=false; settle(false); } },{passive:true});
+  document.addEventListener('touchend',function(){ if(!on)return; on=false; var go=decided&&dx>=GO; hide(); if(go)goBack(); },{passive:true});
+  document.addEventListener('touchcancel',function(){ on=false; hide(); },{passive:true});
 })();
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
