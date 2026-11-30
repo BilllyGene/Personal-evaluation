@@ -310,7 +310,16 @@
     .arrbtns{display:flex;gap:6px} .arrbtns button{width:44px;min-width:44px;min-height:40px;padding:0;font-size:18px;font-weight:800} .arrbtns button[disabled]{opacity:.3}
     .ticks .tmin{font-size:13.5px;font-weight:700;color:var(--sec);white-space:nowrap}
     .ticks .done{font-size:12px;font-weight:600;color:var(--aqua);white-space:nowrap}
-    .ticks label.ticked{opacity:.45;pointer-events:none;border-bottom-color:var(--line) !important}
+    .ticks label.ticked{opacity:.45;border-bottom-color:var(--line) !important}
+    .ticks label.ticked.saved{pointer-events:none}
+    .ticks label.ticked.mine{opacity:.5;cursor:pointer}
+    .rprog{background:var(--card);border-radius:22px;padding:14px 18px 16px;margin:0 0 6px}
+    .rprog-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;margin-bottom:10px}
+    .rprog-top b{font-size:17px;font-weight:800;color:var(--text)}
+    .rprog-top span{color:var(--muted);font-size:14px;font-weight:600}
+    .rprog-bar{height:8px;border-radius:4px;background:var(--bar);overflow:hidden}
+    .rprog-bar i{display:block;height:100%;border-radius:4px;background:var(--aqua);transition:width .25s}
+    #rMsg a.undo{color:var(--aqua);font-weight:800;margin-left:6px}
     .ticks label.ticked input{cursor:default}
     .ticks-done-sep{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 2px 2px;margin-top:4px}
     .cleanbox{background:var(--red-bg);border-color:var(--red-line)}
@@ -618,7 +627,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 29 Nov-g</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 30 Nov</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -864,7 +873,7 @@ if(window.PE_ON_GITHUB&&!IS_IOS&&window.history&&history.pushState){
 })();
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 29 Nov-g · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 30 Nov · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1286,15 +1295,16 @@ function loadReportForm(){
       }).join('')+'</div>';
       var undone=items.filter(function(t){return f.alreadyTicked.indexOf(t.id)===-1;});
       var alreadyDone=items.filter(function(t){return f.alreadyTicked.indexOf(t.id)!==-1;});
-      function mkRow(t,isDone){
-        return '<label class="'+(isDone?'ticked':'')+'"><input type="checkbox" value="'+h(t.option)+'"'+(isDone?' checked disabled':'')+' onchange="tickMove(this)"><span class="tn">'+priBadge(t.pri)+h(t.name)+(t.desc?'<span class="tnote">'+h(t.desc)+'</span>':'')+'<small>'+h(t.id)+(t.note?' \u00b7 '+h(t.note):'')+'</small></span>'+(t.mins?'<span class="tmin">'+fmtMin(t.mins)+'</span>':'')+(isDone?'<span class="done">done</span>':'')+'</label>';
+      function mkRow(t,isDone,i){
+        return '<label data-i="'+(i||0)+'" class="'+(isDone?'ticked saved':'')+'"><input type="checkbox" value="'+h(t.option)+'"'+(isDone?' checked disabled':'')+' onchange="tickMove(this)"><span class="tn">'+priBadge(t.pri)+h(t.name)+(t.desc?'<span class="tnote">'+h(t.desc)+'</span>':'')+'<small>'+h(t.id)+(t.note?' \u00b7 '+h(t.note):'')+'</small></span>'+(t.mins?'<span class="tmin">'+fmtMin(t.mins)+'</span>':'')+(isDone?'<span class="done">done</span>':'')+'</label>';
       }
-      return '<div class="card ticks'+(cls||'')+'">'+undone.map(function(t){return mkRow(t,false);}).join('')+(alreadyDone.length?'<div class="ticks-done-sep">Done</div>'+alreadyDone.map(function(t){return mkRow(t,true);}).join(''):'')+'</div>';
+      return '<div class="card ticks'+(cls||'')+'">'+undone.map(function(t,i){return mkRow(t,false,i);}).join('')+(alreadyDone.length?'<div class="ticks-done-sep">Done</div>'+alreadyDone.map(function(t){return mkRow(t,true);}).join(''):'')+'</div>';
     }
     var g=f.groups, o='', isToday=f.date===BOOT.today;
     // Folded until tapped: tasks not due today, and once-a-period tasks already done.
     function fold(title,note,items,cls){ return '<details class="nums rfold"'+(ARRANGE?' open':'')+'><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+h(title)+' ('+items.length+')</summary>'+(note?'<p class="muted" style="margin:0 2px 10px;font-size:13px">'+note+'</p>':'')+list(items,cls)+'</details>'; }
     o=purposeCard(Number(f.date.slice(0,4)),false)+o;
+    if(!ARRANGE)o+='<div id="rProg" class="rprog" aria-live="polite"></div>';
     o+='<p class="muted" style="margin:0 2px">'+h(f.dayName)+(f.reportsThatDay?' · '+f.reportsThatDay+' of '+f.maxReports+' reports already filed for this date':'')+'</p>';
     var dueMin=0; g.due.forEach(function(t){dueMin+=t.mins||0;});
     o+='<h3>Due '+(isToday?'today ('+h(f.dayName)+')':h(f.dayName))+(dueMin?' · '+fmtMin(dueMin):'')+'</h3>'+(g.due.length?list(g.due):'<div class="card muted">Nothing set for '+h(f.dayName)+'.</div>');
@@ -1307,20 +1317,24 @@ function loadReportForm(){
       var hasWeekOrd=!!(PLAN&&PLAN.weekOrder&&PLAN.weekOrder.length);
       var scopeHint=ARR_WEEK?'This order resets next Monday. Your permanent order stays as it is.':'This order stays until you change it.';
       var resetLbl=ARR_WEEK?'Remove this week\'s order':'Back to priority order';
-      o+='<div style=”margin:8px 2px 14px”>'
-        +'<div style=”display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px”>'
-        +'<button class=”small'+(ARR_WEEK?'':' secondary')+'” onclick=”setArrWeek(false);this.className=\'small\';this.nextElementSibling.className=\'small secondary\'”>Permanent</button>'
-        +'<button class=”small'+(ARR_WEEK?' secondary':'')+'” onclick=”setArrWeek(true);this.className=\'small\';this.previousElementSibling.className=\'small secondary\'”>This week only</button>'
+      o+='<div style="margin:8px 2px 14px">'
+        +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'
+        +'<button class="small'+(ARR_WEEK?'':' secondary')+'" onclick="setArrWeek(false);this.className=\'small\';this.nextElementSibling.className=\'small secondary\'">Permanent</button>'
+        +'<button class="small'+(ARR_WEEK?' secondary':'')+'" onclick="setArrWeek(true);this.className=\'small\';this.previousElementSibling.className=\'small secondary\'">This week only</button>'
         +'</div>'
-        +'<p class=”muted” id=”arrScopeHint” style=”font-size:13px;margin:0 0 6px”>'+scopeHint+'</p>'
-        +'<p class=”muted” style=”font-size:13px;margin:0”>Your order is used on Report and on Today. New tasks go after the ones you placed, by priority. '
-        +'<a href=”#” onclick=”resetOrder();return false” style=”color:var(--aqua)”>'+resetLbl+'</a></p>'
+        +'<p class="muted" id="arrScopeHint" style="font-size:13px;margin:0 0 6px">'+scopeHint+'</p>'
+        +'<p class="muted" style="font-size:13px;margin:0">Your order is used on Report and on Today. New tasks go after the ones you placed, by priority. '
+        +'<a href="#" onclick="resetOrder();return false" style="color:var(--aqua)">'+resetLbl+'</a></p>'
         +'</div>';
     } else {
-      o+='<p class=”muted” style=”font-size:13px;margin:4px 2px 14px”>Nothing ticked is saved as “Nothing today”, which still counts as a day you reported.</p>';
+      o+='<p class="muted" style="font-size:13px;margin:4px 2px 14px">Nothing ticked is saved as “Nothing today", which still counts as a day you reported.</p>';
     }
     document.getElementById('rTasks').innerHTML=o;
-    if(keep.length&&keepDate===f.date)[].slice.call(document.querySelectorAll('#rTasks input')).forEach(function(c){ if(keep.indexOf(c.value)!==-1)c.checked=true; });
+    var dr=store('pe_draft');
+    if(!(keep.length&&keepDate===f.date)){ keep=(dr&&dr.date===f.date&&dr.ticks)||[]; keepDate=f.date; }
+    if(keep.length&&!ARRANGE)[].slice.call(document.querySelectorAll('#rTasks input:not(:disabled)')).forEach(function(c){ if(keep.indexOf(c.value)!==-1){ c.checked=true; tickMove(c,true); } });
+    else if(keep.length)[].slice.call(document.querySelectorAll('#rTasks input')).forEach(function(c){ if(keep.indexOf(c.value)!==-1)c.checked=true; });
+    drawProgress();
   })(buildForm(document.getElementById('rDate').value||BOOT.today));
 }
 var APP_NAME='Personal Evaluation';
@@ -1345,22 +1359,46 @@ function shareTemplate(again){
 function copyShare(u){ try{ navigator.clipboard.writeText(u); alert('Link copied.'); }catch(e){ prompt('Copy this link:',u); } }
 /* ---------- your own order on Report ---------- */
 var ARRANGE=false, ARR_KEEP=[], ARR_BACK=null, ARR_DATE=null, ORDER_T=null, ARR_WEEK=false;
-/** When you tick a task it slides to the bottom of its card, grayed out. Unticking is blocked. */
-function tickMove(input){
-  if(!input.checked)return; // shouldn't happen but guard anyway
-  var label=input.closest('label');
-  var card=label.closest('.card.ticks');
+/**
+ * (30 Nov) Tick a task: it goes grey and slides to the bottom of its card.
+ * Until you press Submit you can tap it again to untick it: it goes back to its place.
+ * Tasks already saved in an earlier report stay locked.
+ */
+function tickMove(input,quiet){
+  var label=input.closest('label'), card=label&&label.closest('.card.ticks');
   if(!card)return;
-  // mark ticked
-  label.classList.add('ticked');
-  input.disabled=true;
-  // add a "done" badge if not there
-  if(!label.querySelector('.done')){var s=document.createElement('span');s.className='done';s.textContent='done';label.appendChild(s);}
-  // ensure a separator exists
   var sep=card.querySelector('.ticks-done-sep');
-  if(!sep){sep=document.createElement('div');sep.className='ticks-done-sep';sep.textContent='Done';card.appendChild(sep);}
-  // move label after separator (append to card = bottom)
-  card.appendChild(label);
+  if(input.checked){
+    label.classList.add('ticked','mine');
+    if(!label.querySelector('.done')){ var sp=document.createElement('span'); sp.className='done'; sp.textContent='done'; label.appendChild(sp); }
+    if(!sep){ sep=document.createElement('div'); sep.className='ticks-done-sep'; sep.textContent='Done'; card.appendChild(sep); }
+    card.appendChild(label);
+  } else {
+    label.classList.remove('ticked','mine');
+    var d=label.querySelector('.done'); if(d)d.remove();
+    var i=Number(label.getAttribute('data-i')), rows=[].slice.call(card.querySelectorAll('label:not(.ticked)')).filter(function(l){ return l!==label; });
+    var next=rows.filter(function(l){ return Number(l.getAttribute('data-i'))>i; })[0]||sep||null;
+    card.insertBefore(label,next);
+    if(sep&&!card.querySelector('label.ticked'))sep.remove();
+  }
+  if(!quiet){ saveDraft(); drawProgress(); }
+}
+/** Ticks not yet submitted are kept on the phone, so leaving Report or closing the app loses nothing. */
+function saveDraft(){
+  if(!FORM||ARRANGE)return;
+  var t=[].slice.call(document.querySelectorAll('#rTasks input:checked:not(:disabled)')).map(function(c){ return c.value; });
+  store('pe_draft',t.length?{date:FORM.date,ticks:t}:null);
+}
+/** "4 of 9 done · 2h 10m left": what is due today (and this week), saved or ticked. */
+function drawProgress(){
+  var e=document.getElementById('rProg'); if(!e||!FORM)return;
+  var on={}; [].slice.call(document.querySelectorAll('#rTasks input:checked')).forEach(function(c){ on[c.value]=1; });
+  var items=FORM.groups.due.concat(FORM.groups.weekly), done=0, left=0;
+  if(!items.length){ e.style.display='none'; return; }
+  items.forEach(function(t){ if(on[t.option])done++; else left+=t.mins||0; });
+  var pct=Math.round(done/items.length*100);
+  e.style.display='';
+  e.innerHTML='<div class="rprog-top"><b>'+done+' of '+items.length+' done</b><span>'+(done===items.length?'All done':(left?fmtMin(left)+' left':''))+'</span></div><div class="rprog-bar"><i style="width:'+pct+'%"></i></div>';
 }
 function toggleArrange(){
   if(!ARRANGE){ ARR_KEEP=[].slice.call(document.querySelectorAll('#rTasks input:checked')).map(function(c){return c.value;}); ARR_DATE=FORM&&FORM.date; }
@@ -1407,6 +1445,12 @@ function resetOrder(){
     run().withSuccessHandler(function(){}).setReportOrder([]);
   }
 }
+/**
+ * (30 Nov) Submit waits 5 seconds before sending, with "Undo" on screen.
+ * Undo: nothing is sent and your ticks stay. Leaving the app within the 5 seconds sends it at once.
+ * Until the sheet confirms, your ticks are also kept on the phone (saveDraft).
+ */
+var PENDING=null;
 function sendReport(){
   var btn=document.getElementById('rSend'), p;
   if(KIND==='Daily Progress'){
@@ -1416,12 +1460,28 @@ function sendReport(){
     p={kind:KIND,date:document.getElementById('xDate').value,area:document.getElementById('xArea').value,
        what:document.getElementById('xWhat').value,note:document.getElementById('xNote').value};
   }
-  // Non-blocking save: the button clears immediately so you can keep using the app.
-  // A small status line shows the save is in progress; it goes green on success or red on error.
-  btn.disabled=true; btn.textContent='Saved ✓'; msg('Saving in background…');
+  flushPending();
+  btn.disabled=true; btn.textContent='Saved ✓';
+  var m=document.getElementById('rMsg'); m.className='ok';
+  m.innerHTML='Sending in 5 seconds. <a href="#" class="undo" onclick="undoReport();return false">Undo</a>';
+  PENDING={p:p,t:setTimeout(flushPending,5000)};
+}
+function undoReport(){
+  if(!PENDING)return;
+  clearTimeout(PENDING.t); PENDING=null;
+  var btn=document.getElementById('rSend'); btn.disabled=false; btn.textContent='Submit';
+  msg('Not sent. Your ticks are still here.',true);
+}
+function flushPending(){ if(!PENDING)return; var p=PENDING.p; clearTimeout(PENDING.t); PENDING=null; doSendReport(p); }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden')flushPending(); });
+window.addEventListener('pagehide',flushPending);
+function doSendReport(p){
+  var btn=document.getElementById('rSend');
+  msg('Saving in background…');
   setTimeout(function(){ btn.disabled=false; btn.textContent='Submit'; },1200);
   run().withSuccessHandler(function(r){
     if(!r||r.error){msg(r&&r.error?r.error:'Not saved. Tap Submit to try again.');btn.disabled=false;btn.textContent='Submit';return;}
+    var dr=store('pe_draft'); if(p.kind==='Daily Progress'&&dr&&dr.date===p.date)store('pe_draft',null);
     msg(r.message,true);
     document.getElementById('rMsg').innerHTML=h(r.message)+' <a href="#" onclick="showView(\'dashboard\');return false">See the dashboard →</a>';
     if(r.filed&&r.date){FILED[r.date]=r.filed;renderToday();}
@@ -1429,7 +1489,7 @@ function sendReport(){
     refreshDashboardQuietly();
     google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(){ MY.opts=null; }).warmAll();
   }).withFailureHandler(function(e){
-    msg('Save failed: '+(e&&e.message?e.message:'check your connection and try again.'));
+    msg('Save failed: '+(e&&e.message?e.message:'check your connection and try again.')+' Your ticks are kept.');
     btn.disabled=false; btn.textContent='Submit';
   }).submitReport(p);
 }
