@@ -546,8 +546,15 @@
     .streak.on.hot{box-shadow:inset 0 0 0 1.5px rgba(255,122,48,.55)}
     .rprog-day{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13.5px;color:var(--muted);font-weight:600}
     .rprog-day .tight{color:#FF8A80}
-    .rprog-bar.day{margin-top:8px;height:6px}
-    .rprog-bar.day i{background:#7FA7BA}
+    .rprog-bar.day{margin-top:8px;height:8px;display:flex;gap:2px}
+    .rprog-bar.day i{flex:0 0 auto;border-radius:4px}
+    .rprog-bar.day i.need{background:repeating-linear-gradient(45deg,#F2A93B 0 5px,#C98620 5px 10px)}
+    .rprog-day .free-t{color:#6FE0A8}
+    .rprog-key{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}
+    .rprog-key span{display:flex;align-items:center;gap:5px}
+    .rprog-key i{display:inline-block;width:10px;height:10px;border-radius:3px}
+    .rprog-key i.need{background:repeating-linear-gradient(45deg,#F2A93B 0 3px,#C98620 3px 6px)}
+    .rprog-key i.freek{background:var(--bar);box-shadow:inset 0 0 0 1px rgba(111,224,168,.6)}
     .rprog-bar.day.amber i{background:#F2A93B}
     .rprog-bar.day.red i{background:#FF5A4E}
     .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -668,7 +675,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-h</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-i</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -976,7 +983,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-h · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-i · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1505,27 +1512,36 @@ function dayBarColour(left){
     return 'rgb('+a[1].map(function(v,k){return Math.round(v+(b[1][k]-v)*t);}).join(',')+')'; }
   return 'rgb(255,59,48)';
 }
+/**
+ * (1 Dec) Top bar: moves by the TIME each task takes, so ticking a 10-hour task jumps it
+ * and it is full when everything is done. (A task with no time set counts as 5 minutes.)
+ * Day bar: grey-to-red part = the day gone; amber part = task time still to do;
+ * the empty part = FREE time. Finish a task early and the free part grows: that is time bought.
+ */
 function drawProgress(){
   var e=document.getElementById('rProg'); if(!e||!FORM)return;
   if(ARRANGE){ e.style.display='none'; return; }
   var on={}; [].slice.call(document.querySelectorAll('#rTasks input:checked')).forEach(function(c){ on[c.value]=1; });
-  var items=FORM.groups.due.concat(FORM.groups.weekly), done=0, left=0;
+  var items=FORM.groups.due.concat(FORM.groups.weekly), done=0, left=0, wDone=0, wAll=0;
   if(!items.length){ e.style.display='none'; return; }
-  items.forEach(function(t){ if(on[t.option])done++; else left+=t.mins||0; });
-  var pct=Math.round(done/items.length*100);
+  items.forEach(function(t){ var m=Number(t.mins)||0, w=m>0?m:5; wAll+=w; if(on[t.option]){ done++; wDone+=w; } else left+=m; });
+  var pct=Math.round(wDone/wAll*100);
   e.style.display='';
   var now=new Date(), mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), dayLeft=Math.max(0,Math.floor((mid-now)/60000));
-  var isToday=FORM.date===phoneToday(), tight=isToday&&left>dayLeft;
+  var isToday=FORM.date===phoneToday(), free=dayLeft-left;
+  var gone=dayBarPct(dayLeft), need=Math.min(100-gone,Math.round(Math.min(left,dayLeft)/1440*100));
   e.innerHTML='<div class="rprog-top"><b>'+done+' of '+items.length+' done</b><span>'+(done===items.length?'All done':(left?fmtMin(left)+' of tasks left':''))+'</span></div><div class="rprog-bar"><i style="width:'+pct+'%"></i></div>'+
-    (isToday?'<div class="rprog-day"><span>Day ends in '+fmtMin(dayLeft)+'</span>'+(tight?'<span class="tight">More task time than day left</span>':'')+'</div>'+
-      '<div class="rprog-bar day"><i style="width:'+dayBarPct(dayLeft)+'%;background:'+dayBarColour(dayLeft)+'"></i></div>':'');
+    (isToday?'<div class="rprog-day"><span>Day ends in '+fmtMin(dayLeft)+'</span>'+
+      (free>=0?'<span class="free-t">'+fmtMin(free)+' free after tasks</span>':'<span class="tight">Short by '+fmtMin(-free)+'</span>')+'</div>'+
+      '<div class="rprog-bar day"><i style="width:'+gone+'%;background:'+dayBarColour(dayLeft)+'"></i><i class="need" style="width:'+need+'%"></i></div>'+
+      '<div class="rprog-key"><span><i style="background:'+dayBarColour(dayLeft)+'"></i>Gone</span><span><i class="need"></i>Tasks to do</span><span><i class="freek"></i>Free</span></div>':'');
 }
 setInterval(function(){ if(VIEW==='report')drawProgress(); },60000);   // the "day ends in" clock
 function toggleArrange(){
   if(!ARRANGE){ ARR_KEEP=[].slice.call(document.querySelectorAll('#rTasks input:checked')).map(function(c){return c.value;}); ARR_DATE=FORM&&FORM.date; }
   else { ARR_BACK=ARR_KEEP; }
   ARRANGE=!ARRANGE;
-  document.getElementById('arrBtn').textContent=ARRANGE?'Done':'Arrange order';
+  document.getElementById('arrBtn').textContent=ARRANGE?'Done':'Arrange';
   document.getElementById('arrHint').textContent=ARRANGE?'Move tasks up or down. Saved as you go.':'';
   document.getElementById('rSend').classList.toggle('hidden',ARRANGE);
   loadReportForm();
