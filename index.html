@@ -470,7 +470,7 @@
      * =================================================================== */
     body{font-size:16px;letter-spacing:-.005em;touch-action:manipulation}
     button,.nav,.chip,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 92px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 112px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
     h1{font-size:26px;letter-spacing:-.02em}
     h3{font-size:17px;font-weight:800;color:var(--text);margin:28px 4px 12px;letter-spacing:-.01em}
     .card h3{font-size:17px}
@@ -479,7 +479,8 @@
     .topbar{background:linear-gradient(var(--bg) 78%,rgba(7,26,38,0))}
     .topbar-in{padding:14px 18px 14px;gap:14px}
     .brand{min-width:0}
-    .top-title{font-size:23px;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-title{font-size:21px;line-height:1.12;font-weight:800;letter-spacing:-.025em;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .topbar-in{gap:10px}
     .top-date{font-size:13px;font-weight:500}
     .bell-btn{flex:0 0 50px;width:50px;height:50px;min-height:50px;border:none;border-radius:50%;background:var(--card)}
     #appLogo{width:44px;height:44px;flex-basis:44px;border-radius:14px}
@@ -532,6 +533,16 @@
       color:var(--text);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);
       transform:translateX(-56px);opacity:0;pointer-events:none;transition:background .15s,color .15s}
     #backHint.ready{background:var(--aqua);color:var(--ink)}
+    /* daily streak: a pill before the bell */
+    .streak{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:44px;min-height:44px;padding:0 14px 0 11px;border:none;border-radius:999px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+    .streak b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .streak .f-out{fill:#5A7584}.streak .f-in{fill:#9FBBCB}
+    .streak.on .f-out{fill:var(--aqua)}.streak.on .f-in{fill:#E6F7FD}
+    .streak.on{box-shadow:inset 0 0 0 1px rgba(79,195,232,.28)}
+    .streak.pop .flame{animation:flamePop .6s ease-out}
+    @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
+    #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+    #streakTip b{color:var(--text);font-size:16px}
   </style>
 </head>
 <body>
@@ -550,6 +561,7 @@
       <div class="top-date" id="topDate"></div>
       <div class="top-title" id="appTitle">Personal Evaluation</div>
     </div>
+    <button class="streak" id="streakBtn" onclick="streakInfo()" aria-label="Daily streak"><svg class="flame" width="20" height="22" viewBox="0 0 20 24" aria-hidden="true"><path class="f-out" d="M9.2 .8c.5 3.4-1 5.5-2.7 7.6C4.6 10.7 2.4 13 2.4 16.4 2.4 20.4 5.7 23.2 10 23.2s7.6-2.8 7.6-7.1c0-3.1-1.3-5.4-2.9-7.4-.2 1.6-.9 2.8-2 3.5.2-4.3-1.5-8.8-3.5-11.4z"/><path class="f-in" d="M10.4 12.2c.2 2-.6 3.1-1.4 4-.9 1-1.6 1.9-1.6 3.2 0 1.7 1.2 2.8 2.7 2.8s2.8-1.1 2.8-2.9c0-1.2-.4-2.1-1-2.9-.1.8-.5 1.3-1 1.6.2-2.2-.3-4.3-.5-5.8z"/></svg><b id="streakNum">0</b></button>
     <button class="bell-btn" id="bellBtn" onclick="toggleBell()" aria-label="Problems to fix"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2z"/><path d="M10 21a2 2 0 004 0"/></svg><span id="bellBadge" class="badge hidden">0</span></button>
   </div></div>
   <div id="bellOv" class="overlay hidden" onclick="toggleBell()"></div>
@@ -627,7 +639,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 30 Nov</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -871,9 +883,41 @@ if(window.PE_ON_GITHUB&&!IS_IOS&&window.history&&history.pushState){
   document.addEventListener('touchend',function(){ if(!on)return; on=false; var go=decided&&dx>=GO; hide(); if(go)goBack(); },{passive:true});
   document.addEventListener('touchcancel',function(){ on=false; hide(); },{passive:true});
 })();
+/* ===================================================================
+ * DAILY STREAK (1 Dec). Opening the app counts for the day (12 am to 12 am,
+ * by the sheet's clock). Miss a whole day and it starts again at 1.
+ * The number shows at once from the phone, then the sheet confirms it.
+ * =================================================================== */
+var STREAK=store('pe_streak')||{count:0,best:0};
+function drawStreak(pop){
+  var b=document.getElementById('streakBtn'), n=document.getElementById('streakNum'); if(!b||!n)return;
+  var live=STREAK.last&&(STREAK.last===phoneToday()||STREAK.last===STREAK.today);
+  n.textContent=String(STREAK.count||0);
+  b.classList.toggle('on',!!(STREAK.count&&live));
+  b.setAttribute('aria-label',(STREAK.count||0)+' day streak');
+  if(pop){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+function visitApp(){
+  google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(r){
+    if(!r||r.count===undefined)return;
+    var grew=r.count>(STREAK.count||0)||r.last!==STREAK.last;
+    STREAK=r; store('pe_streak',r); drawStreak(grew);
+  }).visitApp();
+}
+function streakInfo(){
+  var t=document.getElementById('streakTip');
+  if(t){ t.remove(); return; }
+  t=document.createElement('div'); t.id='streakTip'; t.setAttribute('role','status');
+  var c=STREAK.count||0;
+  t.innerHTML='<b>'+(c===1?'1 day':c+' days')+' in a row</b><br>Open the app every day before 12 am to keep it going. Miss a day and it starts again.'+(STREAK.best?'<br>Your best: '+STREAK.best+(STREAK.best===1?' day':' days')+'.':'');
+  document.body.appendChild(t);
+  setTimeout(function(){ document.addEventListener('click',function off(e){ if(!e.target.closest('#streakTip,#streakBtn')){ var x=document.getElementById('streakTip'); if(x)x.remove(); document.removeEventListener('click',off,true);} },true); },0);
+}
+drawStreak(false); visitApp();
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 30 Nov · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
