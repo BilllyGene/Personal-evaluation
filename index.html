@@ -557,6 +557,13 @@
     .rprog-key i.freek{background:var(--bar);box-shadow:inset 0 0 0 1px rgba(111,224,168,.6)}
     .rprog-bar.day.amber i{background:#F2A93B}
     .rprog-bar.day.red i{background:#FF5A4E}
+    .psearch-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:0 0 12px}
+    .psearch{flex:1 1 160px;display:flex;align-items:center;gap:8px;height:52px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--muted);cursor:text}
+    .psearch input{flex:1;min-width:0;margin:0;padding:0;height:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:15.5px;outline:none;-webkit-appearance:none}
+    .psearch:focus-within{box-shadow:inset 0 0 0 1.5px rgba(79,195,232,.6);color:var(--aqua)}
+    #pTags{flex:0 1 auto;min-width:0}
+    #pTags details{margin:0 !important}
+    #pTags:has(details[open]){flex-basis:100%}
     .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .addday{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border:none;border-radius:50%;background:rgba(79,195,232,.15);color:var(--aqua);display:flex;align-items:center;justify-content:center}
     .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -646,7 +653,11 @@
     <h1>Year Plan</h1>
     <div id="pNote"></div>
     <div class="seg" id="pModeSeg"><button id="pmGoal" class="on" onclick="setPlanMode('goal')">By goal</button><button id="pmDay" onclick="setPlanMode('day')">By day</button></div>
-    <div id="pTags"></div>
+    <div class="psearch-row">
+      <label class="psearch" for="pSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pSearch" type="search" placeholder="Search tasks" autocomplete="off" oninput="planSearch()" aria-label="Search tasks"></label>
+      <div id="pTags"></div>
+    </div>
+    <div id="pSearchRes" class="hidden"></div>
     <div id="pByDay" class="hidden"></div>
     <div id="pByGoal">
     <div class="seg" id="pPartSeg" style="margin-top:4px"><button id="ppGoals" onclick="setPlanPart('goals')">Goals</button><button id="ppTasks" class="on" onclick="setPlanPart('tasks')">Tasks</button></div>
@@ -675,7 +686,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-i</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-j</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -983,7 +994,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-i · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-j · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1665,6 +1676,7 @@ function renderPlan(p){
   }).join('');
   var byGoal={}, gone=[];
   p.tasks.forEach(function(t){ if(isRetired(t))gone.push(t); else (byGoal[t.GoalID]=byGoal[t.GoalID]||[]).push(t);});
+  PLAN_TROW=function(t,r){ return trow(t,r); };
   function trow(t,ret){
     var when=t.Pattern+(t.Pattern==='Chosen days'?': '+t.Days:'')+(t.Mode==='Clean'?' · clean':'');
     var ends=t.EndDate?'<span class="tag warn">'+(ret?'ended ':'ends ')+h(t.EndDate)+'</span> ':'';
@@ -1688,6 +1700,7 @@ function renderPlan(p){
   }).join('')+(gone.length?'<details class="nums rfold"><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+'Retired tasks ('+gone.length+')</summary><p class="muted" style="margin:0 2px 10px;font-size:13px">Tasks that have stopped. Their past days still count. Tap Bring back to make one active again.</p><div class="card">'+gone.map(function(t){return trow(t,true);}).join('')+'</div></details>':'');
   document.getElementById('pTags').innerHTML=tagsCard();
   showPlanMode();
+  planSearch();
 }
 
 /* ---------- Plan by day: Mon to Sun, tasks grouped by that day's priority, with free time ---------- */
@@ -1702,6 +1715,28 @@ function showPlanPart(){
   document.getElementById('ppGoals').classList.toggle('on',g); document.getElementById('ppTasks').classList.toggle('on',!g);
 }
 try{ showPlanPart(); }catch(e){}
+/** (1 Dec) Search in Plan: finds a task by its name, ID, hashtag, note, goal or area.
+ *  While you type, the results replace the goal and day lists; clear the box to go back. */
+var PLAN_TROW=null;
+function planSearch(){
+  var box=document.getElementById('pSearch'), res=document.getElementById('pSearchRes'); if(!box||!res||!PLAN)return;
+  var q=box.value.trim().toLowerCase(), on=!!q;
+  ['pModeSeg','pByGoal','pByDay'].forEach(function(id){ var el=document.getElementById(id); if(el)el.style.display=on?'none':''; });
+  res.classList.toggle('hidden',!on);
+  if(!on){ res.innerHTML=''; return; }
+  var words=q.replace(/^#/,'').split(/\s+/);
+  var hits=(PLAN.tasks||[]).filter(function(t){
+    if(!t.TaskID)return false;
+    var g=(PLAN.goals||[]).filter(function(x){return x.GoalID===t.GoalID;})[0];
+    var hay=[t.TaskName,t.TaskID,(t.Tags||[]).map(function(x){return '#'+x;}).join(' '),t.Note,g&&g.Goal,g&&areaName(g.AreaID),t.PlanYear].join(' ').toLowerCase();
+    return words.every(function(w){ return hay.indexOf(w)!==-1; });
+  });
+  hits.sort(function(a,b){ return (isRetired(a)?1:0)-(isRetired(b)?1:0)||(Number(b.PlanYear)-Number(a.PlanYear)); });
+  var live=hits.filter(function(t){return !isRetired(t);}), gone=hits.filter(isRetired);
+  res.innerHTML='<p class="muted" style="margin:0 4px 10px;font-size:13.5px">'+(hits.length?hits.length+' found':'No task matches "'+h(box.value.trim())+'".')+'</p>'+
+    (live.length&&PLAN_TROW?'<div class="card">'+live.map(function(t){return PLAN_TROW(t,false);}).join('')+'</div>':'')+
+    (gone.length&&PLAN_TROW?'<h3>Retired</h3><div class="card">'+gone.map(function(t){return PLAN_TROW(t,true);}).join('')+'</div>':'');
+}
 function setPlanMode(m){ PLAN_MODE=m; store('pe_planMode',m); showPlanMode(); }
 function showPlanMode(){
   var d=PLAN_MODE==='day';
