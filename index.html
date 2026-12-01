@@ -539,6 +539,9 @@
     .streak .f-out{fill:#5A7584}.streak .f-in{fill:#9FBBCB}
     .streak.on .f-out{fill:var(--aqua)}.streak.on .f-in{fill:#E6F7FD}
     .streak.on{box-shadow:inset 0 0 0 1px rgba(79,195,232,.28)}
+    .streak.on.hot .f-out{fill:#FF8A3D}.streak.on.hot .f-in{fill:#FFE3A6}
+    .streak.on.hot{box-shadow:inset 0 0 0 1px rgba(255,138,61,.4)}
+    .streak .f-out,.streak .f-in{transition:fill .4s}
     .streak.pop .flame{animation:flamePop .6s ease-out}
     @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
     #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -639,7 +642,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-b</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -888,28 +891,54 @@ if(window.PE_ON_GITHUB&&!IS_IOS&&window.history&&history.pushState){
  * by the sheet's clock). Miss a whole day and it starts again at 1.
  * The number shows at once from the phone, then the sheet confirms it.
  * =================================================================== */
-var STREAK=store('pe_streak')||{count:0,best:0};
+var STREAK=store('pe_streak')||{count:0,best:0}, STREAK_ERR='';
+/** Same rule as the sheet: today counts once; yesterday's streak grows by 1; anything older starts again at 1. */
+function countToday(st,today){
+  st=st||{}; if(st.last===today)return st;
+  var m=today.split('-'), y=new Date(+m[0],+m[1]-1,+m[2]-1);
+  var yest=y.getFullYear()+'-'+('0'+(y.getMonth()+1)).slice(-2)+'-'+('0'+y.getDate()).slice(-2);
+  var c=st.last===yest?(Number(st.count)||0)+1:1;
+  return {count:c,best:Math.max(Number(st.best)||0,c),last:today};
+}
+/** Share of today's due tasks done: saved ones plus what is ticked on Report now. */
+function todayShare(){
+  try{
+    var today=(BOOT&&BOOT.today)||phoneToday(), f=buildForm(today), items=f.groups.due.concat(f.groups.weekly);
+    if(!items.length)return 0;
+    var on={}; if(FORM&&FORM.date===today)[].slice.call(document.querySelectorAll('#rTasks input:checked')).forEach(function(c){ on[c.value]=1; });
+    var done=items.filter(function(t){ return f.alreadyTicked.indexOf(t.id)!==-1||on[t.option]; }).length;
+    return done/items.length;
+  }catch(e){ return 0; }
+}
 function drawStreak(pop){
   var b=document.getElementById('streakBtn'), n=document.getElementById('streakNum'); if(!b||!n)return;
-  var live=STREAK.last&&(STREAK.last===phoneToday()||STREAK.last===STREAK.today);
+  var live=STREAK.last===phoneToday()||(STREAK.today&&STREAK.last===STREAK.today);
   n.textContent=String(STREAK.count||0);
   b.classList.toggle('on',!!(STREAK.count&&live));
+  b.classList.toggle('hot',todayShare()>=0.5);           // half or more of today's tasks done: the fire turns orange
   b.setAttribute('aria-label',(STREAK.count||0)+' day streak');
   if(pop){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 }
 function visitApp(){
-  google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(r){
+  var before=STREAK.count, was=STREAK.last;
+  STREAK=countToday(STREAK,phoneToday()); store('pe_streak',STREAK);   // counts the moment you open the app
+  drawStreak(STREAK.last!==was||STREAK.count!==before);
+  google.script.run.withFailureHandler(function(e){
+    STREAK_ERR='Counted on this phone. Your sheet could not be reached ('+(e&&e.message?e.message:'no answer')+'), so other phones may show a different number until it can.';
+  }).withSuccessHandler(function(r){
     if(!r||r.count===undefined)return;
-    var grew=r.count>(STREAK.count||0)||r.last!==STREAK.last;
-    STREAK=r; store('pe_streak',r); drawStreak(grew);
+    STREAK_ERR=''; STREAK=r; store('pe_streak',r); drawStreak(false);
   }).visitApp();
 }
 function streakInfo(){
   var t=document.getElementById('streakTip');
   if(t){ t.remove(); return; }
   t=document.createElement('div'); t.id='streakTip'; t.setAttribute('role','status');
-  var c=STREAK.count||0;
-  t.innerHTML='<b>'+(c===1?'1 day':c+' days')+' in a row</b><br>Open the app every day before 12 am to keep it going. Miss a day and it starts again.'+(STREAK.best?'<br>Your best: '+STREAK.best+(STREAK.best===1?' day':' days')+'.':'');
+  var c=STREAK.count||0, hot=todayShare()>=0.5;
+  t.innerHTML='<b>'+(c===1?'1 day':c+' days')+' in a row</b><br>Open the app every day to keep it going. Miss a whole day and it starts again.<br>'+
+    (hot?'The fire is orange: half or more of today’s tasks are done.':'The fire turns orange once half of today’s tasks are done.')+
+    (STREAK.best?'<br>Your best: '+STREAK.best+(STREAK.best===1?' day':' days')+'.':'')+
+    (STREAK_ERR?'<br><span style="color:#FFB4A8;font-size:13px">'+h(STREAK_ERR)+'</span>':'');
   document.body.appendChild(t);
   setTimeout(function(){ document.addEventListener('click',function off(e){ if(!e.target.closest('#streakTip,#streakBtn')){ var x=document.getElementById('streakTip'); if(x)x.remove(); document.removeEventListener('click',off,true);} },true); },0);
 }
@@ -917,7 +946,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-b · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -941,6 +970,7 @@ function applyReportBoot(r){
   var rd=document.getElementById('rDate'); if(!rd.value)rd.value=r.today; rd.max=r.today;
   if(VIEW==='report')loadReportForm();
   try{ renderToday(); }catch(e){}
+  try{ drawStreak(false); }catch(e){}
 }
 /** Today on THIS phone, as yyyy-mm-dd. The phone always knows the right day,
  *  even when the sheet's time zone setting is wrong. */
@@ -959,6 +989,7 @@ function applyBoot(b){
   if(VIEW==='plan')renderPlan(PLAN);
   if(VIEW==='report')loadReportForm();
   if(PRINT_REQ)startPrintRequest();      // opened from Safari to print My year
+  try{ drawStreak(false); }catch(e){}
 }
 
 function fillFilters(f){
@@ -1425,7 +1456,7 @@ function tickMove(input,quiet){
     card.insertBefore(label,next);
     if(sep&&!card.querySelector('label.ticked'))sep.remove();
   }
-  if(!quiet){ saveDraft(); drawProgress(); }
+  if(!quiet){ saveDraft(); drawProgress(); drawStreak(false); }
 }
 /** Ticks not yet submitted are kept on the phone, so leaving Report or closing the app loses nothing. */
 function saveDraft(){
@@ -1530,6 +1561,7 @@ function doSendReport(p){
     document.getElementById('rMsg').innerHTML=h(r.message)+' <a href="#" onclick="showView(\'dashboard\');return false">See the dashboard →</a>';
     if(r.filed&&r.date){FILED[r.date]=r.filed;renderToday();}
     if(KIND==='Daily Progress')loadReportForm(); else {document.getElementById('xWhat').value='';document.getElementById('xNote').value='';}
+    try{ drawStreak(false); }catch(e){}
     refreshDashboardQuietly();
     google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(){ MY.opts=null; }).warmAll();
   }).withFailureHandler(function(e){
