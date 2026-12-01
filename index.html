@@ -476,7 +476,7 @@
     .card h3{font-size:17px}
 
     /* top bar: big bold name, round button */
-    .topbar{background:linear-gradient(var(--bg) 78%,rgba(7,26,38,0))}
+    .topbar{position:absolute;background:transparent}   /* (1 Dec) the header scrolls away with the page */
     .topbar-in{padding:14px 18px 14px;gap:14px}
     .brand{min-width:0}
     .top-title{font-size:21px;line-height:1.12;font-weight:800;letter-spacing:-.025em;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -534,22 +534,16 @@
       transform:translateX(-56px);opacity:0;pointer-events:none;transition:background .15s,color .15s}
     #backHint.ready{background:var(--aqua);color:var(--ink)}
     /* daily streak: a pill before the bell */
-    .streak{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:44px;min-height:44px;padding:0 14px 0 11px;border:none;border-radius:999px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
-    .streak b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-    /* fire: grey (streak broken), blue (cold: under half of today's tasks), red-orange (half or more done) */
-    .streak .s1a{stop-color:#3E5866}.streak .s1b{stop-color:#6F8A99}
-    .streak .s2a{stop-color:#7F98A6}.streak .s2b{stop-color:#A9BCC7}
-    .streak .s3a{stop-color:#E3ECF1}.streak .s3b{stop-color:#B8C9D3}
-    .streak.on .s1a{stop-color:#1F6FD6}.streak.on .s1b{stop-color:#3FA9F5}
-    .streak.on .s2a{stop-color:#4FC3E8}.streak.on .s2b{stop-color:#8FDDF6}
-    .streak.on .s3a{stop-color:#FFFFFF}.streak.on .s3b{stop-color:#CDEFFB}
-    .streak.on{box-shadow:inset 0 0 0 1px rgba(79,195,232,.28)}
-    .streak.on.hot .s1a{stop-color:#E8341C}.streak.on.hot .s1b{stop-color:#FF6A2B}
-    .streak.on.hot .s2a{stop-color:#FF8A1F}.streak.on.hot .s2b{stop-color:#FFC93C}
-    .streak.on.hot .s3a{stop-color:#FFFBE0}.streak.on.hot .s3b{stop-color:#FFE27A}
-    .streak.on.hot{box-shadow:inset 0 0 0 1px rgba(255,106,43,.45)}
-    .rprog-day{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13.5px;color:var(--muted);font-weight:600}
-    .rprog-day .tight{color:#FFB48A}
+    /* daily streak: a circle like the bell, the real fire emoji, a small number under it */
+    .streak{position:relative;flex:0 0 50px;width:50px;height:50px;min-height:50px;padding:0;border:none;border-radius:50%;background:var(--card);color:var(--text);font:inherit;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+    .streak .flame{display:block;font-size:21px;line-height:1;margin-top:1px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:grayscale(1) brightness(.85);opacity:.7;transition:filter .4s,opacity .4s}
+    .streak b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:1px;color:var(--sec)}
+    .streak.on .flame{filter:hue-rotate(185deg) saturate(1.3);opacity:1}          /* blue: cold */
+    .streak.on b{color:var(--text)}
+    .streak.on{box-shadow:inset 0 0 0 1.5px rgba(79,195,232,.35)}
+    .streak.on.hot .flame{filter:none}                                             /* the real orange fire: half or more done */
+    .streak.on.hot{box-shadow:inset 0 0 0 1.5px rgba(255,122,48,.55)}
     .streak.pop .flame{animation:flamePop .6s ease-out}
     @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
     #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -572,7 +566,7 @@
       <div class="top-date" id="topDate"></div>
       <div class="top-title" id="appTitle">Personal Evaluation</div>
     </div>
-    <button class="streak" id="streakBtn" onclick="streakInfo()" aria-label="Daily streak"><svg class="flame" width="22" height="26" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop class="s1a" offset="0"/><stop class="s1b" offset="1"/></linearGradient><linearGradient id="fg2" x1="0" y1="1" x2="0" y2="0"><stop class="s2a" offset="0"/><stop class="s2b" offset="1"/></linearGradient><radialGradient id="fg3" cx=".5" cy=".75" r=".6"><stop class="s3a" offset="0"/><stop class="s3b" offset="1"/></radialGradient></defs><path fill="url(#fg1)" d="M13.5 1C14 5.5 18.5 8 20 12.5c1.6 4.9-.4 11.5-7.8 14.1-5.6 0-9-3.8-9-8.2 0-3.4 1.6-5.8 3.6-7.6.1 1.8.8 3 1.8 3.6-.4-2.8.2-5.2 1.4-7 .4 2 1.4 3.2 2.4 3.6-.2-3.4.2-7 1.1-10z"/><path fill="url(#fg2)" d="M12.8 10.5c.6 3.1 3.8 4.9 4.4 8.1.6 3.6-1.8 7-5.2 7s-5.6-2.6-5.4-5.6c.2-2.2 1.4-3.6 2.6-4.6.2 1.4.8 2.2 1.6 2.6-.2-2.8.6-5.4 2-7.5z"/><path fill="url(#fg3)" d="M12.2 17.6c.6 1.8 2.6 3 2.6 5 0 1.6-1.2 2.8-2.8 2.8s-2.8-1.2-2.6-2.8c.2-1.6 1.6-2.6 2.8-5z"/></svg><b id="streakNum">0</b></button>
+    <button class="streak" id="streakBtn" onclick="streakInfo()" aria-label="Daily streak"><span class="flame" aria-hidden="true">🔥</span><b id="streakNum">0</b></button>
     <button class="bell-btn" id="bellBtn" onclick="toggleBell()" aria-label="Problems to fix"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2z"/><path d="M10 21a2 2 0 004 0"/></svg><span id="bellBadge" class="badge hidden">0</span></button>
   </div></div>
   <div id="bellOv" class="overlay hidden" onclick="toggleBell()"></div>
@@ -650,7 +644,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-c</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-e</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -918,10 +912,14 @@ function todayShare(){
     return done/items.length;
   }catch(e){ return 0; }
 }
+/** Every figure up to 9999 in full (smaller type for 4 figures); 12500 shows as 12k; a million as 1m. The circle never grows. */
+function shortNum(c){ c=Math.floor(Number(c)||0); if(c<10000)return String(c); if(c<1e6)return Math.floor(c/1000)+'k'; return (Math.floor(c/1e5)/10).toString().replace(/\.0$/,'')+'m'; }
 function drawStreak(pop){
   var b=document.getElementById('streakBtn'), n=document.getElementById('streakNum'); if(!b||!n)return;
   var live=STREAK.last===phoneToday()||(STREAK.today&&STREAK.last===STREAK.today);
-  n.textContent=String(STREAK.count||0);
+  n.textContent=shortNum(STREAK.count||0);
+  n.style.fontSize=n.textContent.length>=4?'9.5px':'';
+  n.style.letterSpacing=n.textContent.length>=4?'-.03em':'';
   b.classList.toggle('on',!!(STREAK.count&&live));
   b.classList.toggle('hot',todayShare()>=0.5);           // half or more of today's tasks done: the fire turns orange
   b.setAttribute('aria-label',(STREAK.count||0)+' day streak');
@@ -954,7 +952,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-c · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
