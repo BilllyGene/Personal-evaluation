@@ -550,6 +550,8 @@
     .rprog-bar.day i{background:#7FA7BA}
     .rprog-bar.day.amber i{background:#F2A93B}
     .rprog-bar.day.red i{background:#FF5A4E}
+    .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .addday{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border:none;border-radius:50%;background:rgba(79,195,232,.15);color:var(--aqua);display:flex;align-items:center;justify-content:center}
     .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .rhead h1{margin:0}
     .seg.kind{flex:0 0 auto;width:auto;margin:0;padding:4px}
@@ -640,12 +642,15 @@
     <div id="pTags"></div>
     <div id="pByDay" class="hidden"></div>
     <div id="pByGoal">
-    <h3>Goals</h3>
+    <div class="seg" id="pPartSeg" style="margin-top:4px"><button id="ppGoals" onclick="setPlanPart('goals')">Goals</button><button id="ppTasks" class="on" onclick="setPlanPart('tasks')">Tasks</button></div>
+    <div id="pGoalPart" class="hidden">
     <div id="pGoals"></div>
     <button class="secondary full" onclick="openGoal()">+ Add goal</button>
-    <h3>Tasks</h3>
+    </div>
+    <div id="pTaskPart">
     <div id="pTasks"></div>
     <button class="secondary full" id="addTaskBtn" onclick="openTask()">+ Add task</button>
+    </div>
     </div>
   </div>
 
@@ -663,7 +668,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-f</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-h</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -971,7 +976,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-h · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1160,9 +1165,9 @@ function purposeCard(y,edit){
   if(!t&&!edit)return '';
   return '<div class="card purpose"><div class="free" style="align-items:center"><span class="t">PURPOSE FOR '+y+'</span>'+(edit?'<button class="small secondary" onclick="editPurpose('+y+')">'+(t?'Edit':'Add')+'</button>':'')+'</div>'+
     (t?'<p>'+h(t)+'</p>':'<p class="muted" style="font-size:14px">The one statement your goals for '+y+' serve. Tap Add.</p>')+
-    (edit?'<div class="muted" style="font-size:12.5px;margin-top:6px">Kept in '+h(PLAN.purposeCells&&PLAN.purposeCells[y]||'the PURPOSE tab (not linked to your sheet yet)')+
-      (BOOT&&BOOT.sheetUrl?' · <a href="'+h(sheetLink(PLAN.purposeCells&&PLAN.purposeCells[y]))+'" target="_blank" style="color:var(--aqua)">open in sheet</a>':'')+'</div>'+
-      '<button class="small secondary" style="margin-top:10px" onclick="findPurpose('+y+')">Find it in my sheet</button><div id="purposeFind"></div>':'')+'</div>';
+    (edit?'<div style="font-size:13px;margin-top:8px">'+(PLAN.purposeCells&&PLAN.purposeCells[y]&&BOOT&&BOOT.sheetUrl
+        ?'<a href="'+h(sheetLink(PLAN.purposeCells[y]))+'" target="_blank" style="color:var(--aqua)">Open in sheet</a>'
+        :'<a href="#" onclick="findPurpose('+y+');return false" style="color:var(--aqua)">Find it in my sheet</a>')+'</div><div id="purposeFind"></div>':'')+'</div>';
 }
 /** A link to your Google Sheet; with a cell like YEAR_PLAN!J1 it opens on that cell. */
 function sheetLink(ref){
@@ -1491,6 +1496,15 @@ function saveDraft(){
   store('pe_draft',t.length?{date:FORM.date,ticks:t}:null);
 }
 /** "4 of 9 done · 2h 10m left": what is due today (and this week), saved or ticked. */
+/** (1 Dec) The day bar fills as the day passes (full at 12 am), and its colour slides with it:
+ *  blue in the morning, through amber, to red as midnight comes. */
+function dayBarPct(left){ return Math.min(100,Math.max(1,Math.round((1440-left)/1440*100))); }
+function dayBarColour(left){
+  var f=(1440-left)/1440, stops=[[0,[79,195,232]],[0.55,[79,195,232]],[0.75,[242,169,59]],[0.92,[255,90,78]],[1,[255,59,48]]];
+  for(var i=1;i<stops.length;i++)if(f<=stops[i][0]){ var a=stops[i-1],b=stops[i],t=(f-a[0])/(b[0]-a[0]||1);
+    return 'rgb('+a[1].map(function(v,k){return Math.round(v+(b[1][k]-v)*t);}).join(',')+')'; }
+  return 'rgb(255,59,48)';
+}
 function drawProgress(){
   var e=document.getElementById('rProg'); if(!e||!FORM)return;
   if(ARRANGE){ e.style.display='none'; return; }
@@ -1504,7 +1518,7 @@ function drawProgress(){
   var isToday=FORM.date===phoneToday(), tight=isToday&&left>dayLeft;
   e.innerHTML='<div class="rprog-top"><b>'+done+' of '+items.length+' done</b><span>'+(done===items.length?'All done':(left?fmtMin(left)+' of tasks left':''))+'</span></div><div class="rprog-bar"><i style="width:'+pct+'%"></i></div>'+
     (isToday?'<div class="rprog-day"><span>Day ends in '+fmtMin(dayLeft)+'</span>'+(tight?'<span class="tight">More task time than day left</span>':'')+'</div>'+
-      '<div class="rprog-bar day '+(dayLeft<60||tight?'red':dayLeft<180?'amber':'')+'"><i style="width:'+Math.max(1,Math.round(dayLeft/1440*100))+'%"></i></div>':'');
+      '<div class="rprog-bar day"><i style="width:'+dayBarPct(dayLeft)+'%;background:'+dayBarColour(dayLeft)+'"></i></div>':'');
 }
 setInterval(function(){ if(VIEW==='report')drawProgress(); },60000);   // the "day ends in" clock
 function toggleArrange(){
@@ -1663,12 +1677,21 @@ function renderPlan(p){
 /* ---------- Plan by day: Mon to Sun, tasks grouped by that day's priority, with free time ---------- */
 var PLAN_MODE=store('pe_planMode')||'goal', PLAN_DAY=null, PLAN_TAG=null, DM_ROW=null, TT_TAGS=[];
 var WEEK_ORDER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+/** (1 Dec) By goal shows Goals or Tasks, one at a time, so tasks need no scrolling past goals. */
+var PLAN_PART=store('pe_planPart')||'tasks';
+function setPlanPart(x){ PLAN_PART=x; store('pe_planPart',x); showPlanPart(); }
+function showPlanPart(){
+  var g=PLAN_PART==='goals', a=document.getElementById('pGoalPart'); if(!a)return;
+  a.classList.toggle('hidden',!g); document.getElementById('pTaskPart').classList.toggle('hidden',g);
+  document.getElementById('ppGoals').classList.toggle('on',g); document.getElementById('ppTasks').classList.toggle('on',!g);
+}
+try{ showPlanPart(); }catch(e){}
 function setPlanMode(m){ PLAN_MODE=m; store('pe_planMode',m); showPlanMode(); }
 function showPlanMode(){
   var d=PLAN_MODE==='day';
   document.getElementById('pmGoal').classList.toggle('on',!d); document.getElementById('pmDay').classList.toggle('on',d);
   document.getElementById('pByGoal').classList.toggle('hidden',d); document.getElementById('pByDay').classList.toggle('hidden',!d);
-  if(d)renderByDay();
+  if(d)renderByDay(); else showPlanPart();
 }
 function setPlanDay(d){ PLAN_DAY=d; renderByDay(); }
 function setPlanTag(t){ PLAN_TAG=PLAN_TAG===t?null:t; renderByDay(); }
@@ -1773,7 +1796,8 @@ function renderByDay(){
       '<span style="white-space:nowrap;font-weight:700;font-size:14px">'+(t.Mode==='Clean'?'':mn?fmtMin(mn)+(only?'<small class="muted" style="display:block;font-weight:400;font-size:11px;text-align:right">'+h(day)+' only</small>':''):'<span class="muted" style="font-weight:400">set time</span>')+'</span></div>'+
       '<div class="pm">'+h(g?areaName(g.AreaID):'')+' · '+h(t.Pattern+(t.Pattern==='Chosen days'?': '+t.Days:''))+((t.Tags||[]).length?' · '+t.Tags.map(function(x){return '#'+h(x);}).join(' '):'')+'</div></div>';
   }
-  o+='<h3 style="margin-top:14px">'+h(DAY_NAMES[DAY_SHORT.indexOf(D)])+' ('+list.length+')'+(PLAN_TAG?' · #'+h(PLAN_TAG):'')+'</h3>';
+  o+='<h3 class="dayhead"><span>'+h(DAY_NAMES[DAY_SHORT.indexOf(D)])+' ('+list.length+')'+(PLAN_TAG?' · #'+h(PLAN_TAG):'')+'</span>'+
+     '<button class="addday" onclick="openTaskForDay(\''+D+'\')" aria-label="Add a task on '+h(DAY_NAMES[DAY_SHORT.indexOf(D)])+'">'+svgIcon('<path d="M12 5v14M5 12h14"/>',20,2.6)+'</button></h3>';
   if(!list.length)o+='<div class="card muted">Nothing set for this day'+(PLAN_TAG?' with #'+h(PLAN_TAG):'')+'.</div>';
   Object.keys(groups).map(Number).sort(function(a,c){return (a||99)-(c||99);}).forEach(function(k){
     o+='<div class="card"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:2px">'+(k?'Priority '+k+(k===1?' · must do today':''):'No priority')+'</div>'+groups[k].map(function(t){return row(t,D);}).join('')+'</div>';
@@ -1967,6 +1991,17 @@ function openTask(row){
   document.getElementById('tActive').value=t?(t.Active||'Yes'):'Yes';
   document.getElementById('tPriority').innerHTML=priOptions(t?t.Priority:'');
   patternChanged(); err('tErr'); document.getElementById('taskM').classList.remove('hidden');
+}
+/** (1 Dec) The + on a day in By day: a new task already set to that day (and to the hashtag
+ *  you are filtering by). Everything else is the usual form, and the day can be changed. */
+function openTaskForDay(d){
+  openTask();
+  if(document.getElementById('taskM').classList.contains('hidden'))return;   // no room for a new task
+  document.getElementById('tPattern').value='Chosen days';
+  [].slice.call(document.querySelectorAll('#tDays input')).forEach(function(c){ c.checked=c.value===d; c.parentNode.classList.toggle('on',c.checked); });
+  if(PLAN_TAG&&TT_TAGS.indexOf(PLAN_TAG)===-1){ TT_TAGS.push(PLAN_TAG); drawTagChips(); }
+  document.getElementById('tTitle').textContent='New task on '+DAY_NAMES[DAY_SHORT.indexOf(d)];
+  patternChanged();
 }
 function patternChanged(){
   document.getElementById('tDaysWrap').classList.toggle('hidden',document.getElementById('tPattern').value!=='Chosen days');
