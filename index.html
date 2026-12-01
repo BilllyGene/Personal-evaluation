@@ -544,6 +544,25 @@
     .streak.on{box-shadow:inset 0 0 0 1.5px rgba(79,195,232,.35)}
     .streak.on.hot .flame{filter:none}                                             /* the real orange fire: half or more done */
     .streak.on.hot{box-shadow:inset 0 0 0 1.5px rgba(255,122,48,.55)}
+    .rprog-day{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13.5px;color:var(--muted);font-weight:600}
+    .rprog-day .tight{color:#FF8A80}
+    .rprog-bar.day{margin-top:8px;height:6px}
+    .rprog-bar.day i{background:#7FA7BA}
+    .rprog-bar.day.amber i{background:#F2A93B}
+    .rprog-bar.day.red i{background:#FF5A4E}
+    .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .rhead h1{margin:0}
+    .seg.kind{flex:0 0 auto;width:auto;margin:0;padding:4px}
+    .seg.kind button{flex:0 0 auto;min-height:38px;padding:0 15px;font-size:13.5px}
+    .rdate{display:flex;align-items:center;gap:10px;margin-top:14px}
+    .rdate label{font-size:13.5px;font-weight:600;white-space:nowrap}
+    .rdate input{flex:1;min-width:0;margin:0}
+    .rdate button{flex:0 0 auto}
+    .pfold{margin-top:18px}
+    .pfold summary{cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--aqua);padding:12px 4px;min-height:44px;box-sizing:border-box}
+    .pfold summary::-webkit-details-marker{display:none}
+    .pfold summary::before{content:"+  "}
+    .pfold[open] summary::before{content:"\2212  "}
     .streak.pop .flame{animation:flamePop .6s ease-out}
     @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
     #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -590,16 +609,17 @@
 
   <!-- REPORT -->
   <div id="v-report" class="screen hidden">
-    <h1>Report</h1>
-    <p class="muted" style="margin:0">Goes straight into RAW RESPONSES, the same place your form answers go.</p>
-    <div class="seg" style="margin-top:14px">
-      <button id="kDaily" class="on" onclick="setKind('Daily Progress')">Daily progress</button>
-      <button id="kExtra" onclick="setKind('Extra Achievement')">Extra achievement</button>
+    <div class="rhead">
+      <h1>Report</h1>
+      <div class="seg kind" role="group" aria-label="What to report">
+        <button id="kDaily" class="on" onclick="setKind('Daily Progress')">Daily</button>
+        <button id="kExtra" onclick="setKind('Extra Achievement')">Extra</button>
+      </div>
     </div>
     <div id="rDaily">
-      <div class="lab">Date you are reporting for</div>
-      <input type="date" id="rDate" onchange="loadReportForm()">
-      <div class="free" style="margin:12px 2px 0;align-items:center"><span class="muted" style="font-size:13px" id="arrHint"></span><button class="small secondary" id="arrBtn" onclick="toggleArrange()">Arrange order</button></div>
+      <div id="rProg" class="rprog" aria-live="polite"></div>
+      <div class="rdate"><label for="rDate" class="muted">Reporting for</label><input type="date" id="rDate" onchange="loadReportForm()"><button class="small secondary" id="arrBtn" onclick="toggleArrange()">Arrange</button></div>
+      <p class="muted" style="font-size:13px;margin:6px 2px 0" id="arrHint"></p>
       <div id="rTasks"><p class="muted">Loading tasks…</p></div>
     </div>
     <div id="rExtra" class="hidden">
@@ -615,7 +635,6 @@
   <!-- YEAR PLAN -->
   <div id="v-plan" class="screen hidden">
     <h1>Year Plan</h1>
-    <p class="muted" style="margin:0 0 10px">Your goals and the tasks that score them. Saved straight into YEAR_PLAN.</p>
     <div id="pNote"></div>
     <div class="seg" id="pModeSeg"><button id="pmGoal" class="on" onclick="setPlanMode('goal')">By goal</button><button id="pmDay" onclick="setPlanMode('day')">By day</button></div>
     <div id="pTags"></div>
@@ -644,7 +663,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-e</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-f</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -952,7 +971,7 @@ drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1384,8 +1403,7 @@ function loadReportForm(){
     var g=f.groups, o='', isToday=f.date===BOOT.today;
     // Folded until tapped: tasks not due today, and once-a-period tasks already done.
     function fold(title,note,items,cls){ return '<details class="nums rfold"'+(ARRANGE?' open':'')+'><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+h(title)+' ('+items.length+')</summary>'+(note?'<p class="muted" style="margin:0 2px 10px;font-size:13px">'+note+'</p>':'')+list(items,cls)+'</details>'; }
-    o=purposeCard(Number(f.date.slice(0,4)),false)+o;
-    if(!ARRANGE)o+='<div id="rProg" class="rprog" aria-live="polite"></div>';
+
     o+='<p class="muted" style="margin:0 2px">'+h(f.dayName)+(f.reportsThatDay?' · '+f.reportsThatDay+' of '+f.maxReports+' reports already filed for this date':'')+'</p>';
     var dueMin=0; g.due.forEach(function(t){dueMin+=t.mins||0;});
     o+='<h3>Due '+(isToday?'today ('+h(f.dayName)+')':h(f.dayName))+(dueMin?' · '+fmtMin(dueMin):'')+'</h3>'+(g.due.length?list(g.due):'<div class="card muted">Nothing set for '+h(f.dayName)+'.</div>');
@@ -1410,6 +1428,8 @@ function loadReportForm(){
     } else {
       o+='<p class="muted" style="font-size:13px;margin:4px 2px 14px">Nothing ticked is saved as “Nothing today", which still counts as a day you reported.</p>';
     }
+    var pc=purposeCard(Number(f.date.slice(0,4)),false);      // (1 Dec) purpose folded away at the bottom
+    if(pc&&!ARRANGE)o+='<details class="pfold"><summary>Purpose for '+f.date.slice(0,4)+'</summary>'+pc+'</details>';
     document.getElementById('rTasks').innerHTML=o;
     var dr=store('pe_draft');
     if(!(keep.length&&keepDate===f.date)){ keep=(dr&&dr.date===f.date&&dr.ticks)||[]; keepDate=f.date; }
@@ -1473,6 +1493,7 @@ function saveDraft(){
 /** "4 of 9 done · 2h 10m left": what is due today (and this week), saved or ticked. */
 function drawProgress(){
   var e=document.getElementById('rProg'); if(!e||!FORM)return;
+  if(ARRANGE){ e.style.display='none'; return; }
   var on={}; [].slice.call(document.querySelectorAll('#rTasks input:checked')).forEach(function(c){ on[c.value]=1; });
   var items=FORM.groups.due.concat(FORM.groups.weekly), done=0, left=0;
   if(!items.length){ e.style.display='none'; return; }
@@ -1482,7 +1503,8 @@ function drawProgress(){
   var now=new Date(), mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), dayLeft=Math.max(0,Math.floor((mid-now)/60000));
   var isToday=FORM.date===phoneToday(), tight=isToday&&left>dayLeft;
   e.innerHTML='<div class="rprog-top"><b>'+done+' of '+items.length+' done</b><span>'+(done===items.length?'All done':(left?fmtMin(left)+' of tasks left':''))+'</span></div><div class="rprog-bar"><i style="width:'+pct+'%"></i></div>'+
-    (isToday?'<div class="rprog-day"><span>Day ends in '+fmtMin(dayLeft)+'</span>'+(tight?'<span class="tight">More task time than day left</span>':'')+'</div>':'');
+    (isToday?'<div class="rprog-day"><span>Day ends in '+fmtMin(dayLeft)+'</span>'+(tight?'<span class="tight">More task time than day left</span>':'')+'</div>'+
+      '<div class="rprog-bar day '+(dayLeft<60||tight?'red':dayLeft<180?'amber':'')+'"><i style="width:'+Math.max(1,Math.round(dayLeft/1440*100))+'%"></i></div>':'');
 }
 setInterval(function(){ if(VIEW==='report')drawProgress(); },60000);   // the "day ends in" clock
 function toggleArrange(){
