@@ -32,6 +32,7 @@
       .then(function(r){ clearTimeout(tm); if(!r.ok)throw {message:'The data door answered '+r.status+'. Check your connection and try again.'}; return r.text(); })
       .then(function(t){
         var o; try{ o=JSON.parse(t); }catch(e){ throw {message:/<html/i.test(t)?'The data door link is not right, or its access is not "Anyone".':'The data door sent something unreadable.', door:true}; }
+        if(o.__err==='NOTALLOWED'||o.__err==='MISSING')throw {message:'Your Data door is running older code. In Apps Script: paste the latest Api.gs and Stories.gs, Save, then Deploy \u2192 Manage deployments \u2192 Data door \u2192 pencil \u2192 New version \u2192 Deploy.'};
         if(o.__err)throw {message:o.message, key:(o.__err==='BADKEY'||o.__err==='NOKEY')};
         return o.result;
       });
@@ -591,6 +592,15 @@
     .notif-head.foryou{margin-top:6px}
     .notif-story{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);padding:14px 16px;color:var(--text);font:inherit;cursor:pointer;min-height:64px}
     .notif-story .nsi{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#071A26;background:linear-gradient(135deg,#4FC3E8,#F2C14E)}
+    .notif-story.seen .nsi{opacity:.55}
+    .hstory{position:relative;display:block;width:100%;text-align:left;border:none;border-radius:26px;padding:18px 20px 18px;margin:0 0 12px;color:#fff;font:inherit;overflow:hidden;min-height:96px;cursor:pointer}
+    .hstory.hs-month{background:radial-gradient(60% 90% at 15% 20%,#1D6FA3,transparent 70%),radial-gradient(60% 90% at 90% 90%,#0E8A8F,transparent 70%),#0B2840}
+    .hstory.hs-year{background:radial-gradient(60% 90% at 85% 15%,#F2B84B,transparent 65%),radial-gradient(60% 90% at 10% 90%,#2D7FC1,transparent 70%),#13324A}
+    .hstory.hs-plan{background:radial-gradient(60% 90% at 85% 20%,#5B5FD6,transparent 70%),radial-gradient(60% 90% at 10% 90%,#2BB3D6,transparent 70%),#13173F}
+    .hstory .hs-k{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+    .hstory b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+    .hstory small{display:block;font-size:14px;opacity:.85;margin-top:2px;padding-right:80px}
+    .hstory .hs-go{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.95);color:#071A26;border-radius:999px;padding:8px 12px 8px 14px;font-weight:800;font-size:14px}
     .notif-story .nst{flex:1;min-width:0}.notif-story b{display:block;font-size:15px}.notif-story small{color:var(--muted);font-size:13px}
     .dstep{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:none;border-radius:50%;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center}
     .dstep:disabled{opacity:.35}
@@ -748,7 +758,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 8 Dec</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 8 Dec-b</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -1192,7 +1202,7 @@ function nyCarryAll(){
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 8 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 8 Dec-b · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1321,6 +1331,7 @@ function renderDashboard(d){
   var hp=(typeof d.headlinePct==='number')?Math.max(0,Math.min(100,d.headlinePct)):pctOf(d.headline);
   o+='<div class="card hero">'+ring(d.headline,hp)+'<div class="txt"><div class="lbl">Your score</div><div class="big">'+h(d.verdict)+'</div>'+
      '<div class="sub">'+h(d.direction)+'</div></div></div>';
+  o+='<div id="dStories"></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
   o+='<div id="dToday"></div>';
   o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
@@ -1348,6 +1359,7 @@ function renderDashboard(d){
      '<p class="muted" style="margin:0">Nothing yet. Use Report → Extra achievement when you do something off-plan.</p>')+'</div>';
   o+='</details>';
   document.getElementById('dBody').innerHTML=o;
+  drawHomeStories();
   renderToday();
 }
 /** The sheet's chart title still says "(dark)" and "(light)" from the sheet's own colours; here the lines are solid and dashed. */
@@ -1436,7 +1448,7 @@ function renderToday(){
 var STORIES=(store('pe_streak')||{}).stories||[], PROG_LIVE=false;
 function renderBell(list){
   PROBLEMS=list||[];
-  var b=document.getElementById('bellBadge'), n=PROBLEMS.length+STORIES.length;
+  var b=document.getElementById('bellBadge'), n=PROBLEMS.length+STORIES.filter(function(x){return !x.seen;}).length;
   b.textContent=n; b.classList.toggle('hidden',!n);
   document.getElementById('bellBtn').setAttribute('aria-label',n?(n+(n===1?' notice':' notices')):'Nothing new');
   document.getElementById('bell').innerHTML=(PROBLEMS.length?'<div class="notif-head">Problems to fix</div>'+PROBLEMS.map(function(p,i){
@@ -1451,17 +1463,26 @@ function renderBell(list){
   }).join(''):'<div class="notif-item muted" style="text-align:center;padding:16px">All clear. No problems.</div>')+
   (STORIES.length?'<div class="notif-head foryou">For you</div>'+STORIES.map(function(x,i){
     var ic=x.kind==='plan'?'<path d="M12 5v14M5 12h14"/>':x.kind==='year'?'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6-4.5-4.1 6.1-.7z"/>':'<path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/>';
-    return '<button class="notif-story" onclick="openNotice('+i+')"><span class="nsi">'+svgIcon(ic,20,2.2)+'</span><span class="nst"><b>'+h(x.title)+'</b><small>'+h(x.sub)+'</small></span>'+svgIcon('<path d="M9 5l7 7-7 7"/>',18,2.4)+'</button>';
+    return '<button class="notif-story'+(x.seen?' seen':'')+'" onclick="openNotice('+i+')"><span class="nsi">'+svgIcon(ic,20,2.2)+'</span><span class="nst"><b>'+h(x.title)+'</b><small>'+h(x.sub)+'</small></span>'+svgIcon('<path d="M9 5l7 7-7 7"/>',18,2.4)+'</button>';
   }).join(''):'');
 }
-function setStories(list){ STORIES=list||[]; renderBell(PROBLEMS); }
-function openNotice(i){
+function setStories(list){ STORIES=list||[]; renderBell(PROBLEMS); drawHomeStories(); }
+function openNotice(i,fromHome){
   var x=STORIES[i]; if(!x)return;
-  toggleBell();
-  if(x.kind==='plan'){ openNextYear(); return; }
-  if(x.kind!=='plan'){ STORIES.splice(i,1); renderBell(PROBLEMS);
+  if(!fromHome)toggleBell();
+  if(!x.seen){ x.seen=true; renderBell(PROBLEMS); drawHomeStories();
     google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(l){ if(l)setStories(l); }).markStorySeen(x.key); }
+  if(x.kind==='plan'){ openNextYear(); return; }
   if(x.kind==='month')playMonth(x.ym); else playYear(x.year);
+}
+/** (8 Dec) Stories on Home: each stays 7 days from when it first appears, then leaves (always under More > Stories). */
+function drawHomeStories(){
+  var e=document.getElementById('dStories'); if(!e)return;
+  e.innerHTML=STORIES.map(function(x,i){
+    var cls=x.kind==='year'?'hs-year':x.kind==='plan'?'hs-plan':'hs-month';
+    return '<button class="hstory '+cls+'" onclick="openNotice('+i+',true)"><span class="hs-k">'+(x.kind==='plan'?'Next year':x.kind==='year'?'Your year':'Your month')+(x.seen?'':' \u00b7 new')+'</span>'+
+      '<b>'+h(x.title)+'</b><small>'+h(x.sub)+'</small><span class="hs-go">'+(x.kind==='plan'?'Start':'Play')+svgIcon('<path d="M9 5l7 7-7 7"/>',16,2.6)+'</span></button>';
+  }).join('');
 }
 function fixMsg(i,t){var e=document.getElementById('fixMsg'+i);if(e)e.textContent=t;}
 function ackProb(i){
