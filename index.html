@@ -579,6 +579,65 @@
     .pfold summary::-webkit-details-marker{display:none}
     .pfold summary::before{content:"+  "}
     .pfold[open] summary::before{content:"\2212  "}
+
+    /* ===== (8 Dec) calmer Home, bell "For you", Report look-back, stories ===== */
+    .homemore{margin-top:14px}
+    .homemore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:22px;padding:16px 18px;min-height:56px;box-sizing:border-box}
+    .homemore>summary::-webkit-details-marker{display:none}
+    .homemore>summary span{font-weight:800;font-size:16px;color:var(--text)}
+    .homemore>summary small{flex:1;color:var(--muted);font-size:13px}
+    .homemore>summary svg{color:var(--aqua);transition:transform .2s}
+    .homemore[open]>summary svg{transform:rotate(180deg)}
+    .notif-head.foryou{margin-top:6px}
+    .notif-story{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);padding:14px 16px;color:var(--text);font:inherit;cursor:pointer;min-height:64px}
+    .notif-story .nsi{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#071A26;background:linear-gradient(135deg,#4FC3E8,#F2C14E)}
+    .notif-story .nst{flex:1;min-width:0}.notif-story b{display:block;font-size:15px}.notif-story small{color:var(--muted);font-size:13px}
+    .dstep{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:none;border-radius:50%;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center}
+    .dstep:disabled{opacity:.35}
+    .rlook{font-size:13.5px;color:var(--muted);margin:8px 4px 0}
+    .rlook b{color:var(--aqua)}
+    .rsearch{margin-top:12px}
+    .alldone{position:fixed;left:50%;top:38%;z-index:2500;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 32px;border-radius:28px;
+      background:rgba(14,40,54,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(255,140,60,.35),0 20px 60px rgba(255,110,40,.35);pointer-events:none;animation:adIn 1.9s ease forwards}
+    .alldone span{font-size:52px;line-height:1}.alldone b{font-size:18px;color:var(--text)}
+    @keyframes adIn{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+    .carry{border:1px solid rgba(79,195,232,.25)}.carry p{margin:6px 0 12px;color:var(--sec);font-size:14.5px;line-height:1.5}
+    #storiesList .mchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
+    #storiesList .mchips button{min-height:46px;border-radius:16px;font-size:14px}
+    /* the story player: full screen, one big fact per card */
+    .story{position:fixed;inset:0;z-index:3000;color:#fff;overflow:hidden;font-family:var(--font);-webkit-user-select:none;user-select:none}
+    .story .bg{position:absolute;inset:-30%;filter:blur(40px) saturate(130%);animation:stDrift 14s ease-in-out infinite alternate}
+    @keyframes stDrift{0%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(4%,-3%) rotate(8deg) scale(1.08)}100%{transform:translate(-4%,3%) rotate(-6deg) scale(1.02)}}
+    .story .b0{background:radial-gradient(40% 35% at 25% 30%,#1D6FA3,transparent 70%),radial-gradient(45% 40% at 75% 70%,#0E8A8F,transparent 70%),radial-gradient(50% 50% at 50% 50%,#0B2840,#061521)}
+    .story .b1{background:radial-gradient(40% 35% at 70% 25%,#4FC3E8,transparent 70%),radial-gradient(45% 40% at 25% 75%,#1A4FA0,transparent 70%),radial-gradient(50% 50% at 50% 50%,#0C2E4A,#061521)}
+    .story .b2{background:radial-gradient(40% 35% at 30% 70%,#0FA39A,transparent 70%),radial-gradient(40% 35% at 75% 30%,#2D7FC1,transparent 70%),radial-gradient(50% 50% at 50% 50%,#08303A,#04161C)}
+    .story .b3{background:radial-gradient(40% 35% at 70% 70%,#F2B84B,transparent 70%),radial-gradient(45% 40% at 25% 25%,#1C6C9E,transparent 70%),radial-gradient(50% 50% at 50% 50%,#13324A,#071A26)}
+    .story .b4{background:radial-gradient(40% 35% at 30% 30%,#5B5FD6,transparent 70%),radial-gradient(45% 40% at 70% 75%,#2BB3D6,transparent 70%),radial-gradient(50% 50% at 50% 50%,#13173F,#070A1E)}
+    .story .b5{background:radial-gradient(40% 35% at 50% 25%,#FF8A3D,transparent 70%),radial-gradient(45% 40% at 30% 80%,#C2410C,transparent 70%),radial-gradient(50% 50% at 50% 50%,#3A1607,#140703)}
+    .story .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 65%,rgba(0,0,0,.35))}
+    .story .bars{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:4px;z-index:3}
+    .story .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+    .story .bars i.on{background:#fff}
+    .story .x{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 22px);z-index:4;width:44px;height:44px;border:none;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;justify-content:center}
+    .story .who{position:absolute;left:18px;top:calc(env(safe-area-inset-top,0px) + 30px);z-index:3;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+    .story .card-s{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:90px 28px 120px;box-sizing:border-box;animation:stIn .5s ease}
+    @keyframes stIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .story .k{font-size:15px;font-weight:700;letter-spacing:.04em;opacity:.85;margin-bottom:10px}
+    .story .big{font-size:clamp(44px,15vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1;word-break:break-word}
+    .story .big.name{font-size:clamp(34px,10.5vw,60px);letter-spacing:-.03em;line-height:1.05}
+    .story .line{font-size:18px;line-height:1.45;margin-top:16px;opacity:.92;max-width:30ch}
+    .story .small{font-size:15px;opacity:.8;margin-top:10px;line-height:1.45}
+    .story .strip{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:22px}
+    .story .strip span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:10.5px;opacity:.8}
+    .story .strip span i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.35)}
+    .story .strip span.best i{background:#F2C14E}.story .strip span.best{opacity:1;font-weight:800}
+    .story .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+    .story .tags span{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+    .story .verse{font-size:clamp(24px,6.6vw,32px);line-height:1.3;font-weight:700;letter-spacing:-.01em}
+    .story .acts{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);z-index:4;display:flex;flex-direction:column;gap:10px}
+    .story .acts button{min-height:54px;border-radius:27px;border:none;font:inherit;font-size:16px;font-weight:800;background:#fff;color:#071A26}
+    .story .acts button.ghost{background:rgba(255,255,255,.16);color:#fff}
+    .story .tapl,.story .tapr{position:absolute;top:0;bottom:0;z-index:1}.story .tapl{left:0;width:32%}.story .tapr{right:0;width:68%}
     .streak.pop .flame{animation:flamePop .6s ease-out}
     @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
     #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -634,7 +693,9 @@
     </div>
     <div id="rDaily">
       <div id="rProg" class="rprog" aria-live="polite"></div>
-      <div class="rdate"><label for="rDate" class="muted">Reporting for</label><input type="date" id="rDate" onchange="loadReportForm()"><button class="small secondary" id="arrBtn" onclick="toggleArrange()">Arrange</button></div>
+      <div class="rdate"><button class="dstep" onclick="stepDay(-1)" aria-label="Day before"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input type="date" id="rDate" aria-label="Day you are reporting for" onchange="loadReportForm()"><button class="dstep" id="dNext" onclick="stepDay(1)" aria-label="Day after"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="small secondary" id="arrBtn" onclick="toggleArrange()">Arrange</button></div>
+      <div id="rLook" class="rlook"></div>
+      <label class="psearch rsearch" for="rSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="rSearch" type="search" placeholder="Find a task" autocomplete="off" oninput="reportSearch()" aria-label="Find a task on this day"></label>
       <p class="muted" style="font-size:13px;margin:6px 2px 0" id="arrHint"></p>
       <div id="rTasks"><p class="muted">Loading tasks…</p></div>
     </div>
@@ -677,6 +738,7 @@
     <h1 style="margin-bottom:12px">More</h1>
     <div class="card list">
       <button onclick="openMyYear('more')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/></svg></span><span class="tx">My year<small>Your year, broken down</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button onclick="openStoriesList()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v18"/></svg></span><span class="tx">Stories<small>Your months and your year, card by card</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="openNextYear()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg></span><span class="tx">Plan next year<small>Carry over, change or drop this year’s goals and tasks</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="showView('guide')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2V5z"/><path d="M4 20a2 2 0 002 2h13v-4"/><path d="M9 8h6"/></svg></span><span class="tx">Guide<small>How the app works</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="shareTemplate(false)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="tx">Share the app<small>A blank copy for someone else, without your data</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -686,7 +748,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 1 Dec-j</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 8 Dec</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -727,7 +789,7 @@
       <h3>Every 2 weeks and once a month</h3>
       <p class="g">A task can be done once a week, once every 2 weeks, or once a month, on any day. On the report form it sits under <b>Due this week / fortnight / month</b> until you tick it, then moves to <b>Already done for this period</b>. Your sheet scores these week by week: done once in the fortnight counts both weeks as done, so the percentage is right, but in Done / Missed a fortnightly task counts 2 per fortnight and a monthly one about 4 per month.</p>
       <h3>My year</h3>
-      <p class="g">Under <b>More</b>, or the <b>My year</b> button on Home. Pick a year, or <b>All</b> for everything since your first report. It reads like a story, one idea per page: how the year went, your best and hardest month, your areas, your ups and downs, your streaks and your highlights. <b>All</b> adds year by year, how you have grown, each area across the years, and what it all adds up to. Every score comes from your sheet’s own engine, the same as Home. Streaks, your biggest day and your most-ticked tasks are counted from the days you reported.</p>
+      <p class="g">Under <b>More</b>: <b>My year</b> for the full breakdown, and <b>Stories</b> for any month or year as full-screen cards. Last month’s story arrives in the bell on the 1st, and your year’s on 20 December, together with <b>Plan next year</b>.</p>
       <p class="g"><b>Print</b> gives clean white pages, one section per page. In the app on your iPhone Home Screen, Print opens the same summary in Safari, because Apple doesn’t let Home Screen apps print.</p>
       <h3>Plan next year</h3>
       <p class="g">Under <b>More</b>. Go through your areas one at a time and choose <b>Keep</b>, <b>Change</b> or <b>Drop</b> for each goal and task, and add new ones. Saving writes next year’s rows on YEAR_PLAN, laid out like this year; this year’s rows stay as they are. A kept task keeps its ID and form option (for example [SP1] Bible reading), so next year can be compared with this one task by task. You can come back and change the plan as often as you like.</p>
@@ -742,6 +804,12 @@
 
   <!-- PLAN NEXT YEAR -->
   <div id="v-nextyear" class="screen hidden"><div id="nyBody"></div></div>
+  <div id="storiesM" class="modal-bg hidden" onclick="if(event.target===this)closeM('storiesM')"><div class="modal">
+    <h2>Stories</h2><div id="storiesList"></div>
+    <div class="actions"><button class="secondary" onclick="closeM('storiesM')">Close</button></div>
+  </div></div>
+  <div id="story" class="story hidden" role="dialog" aria-modal="true" aria-label="Story"></div>
+  <div id="allDone" class="alldone hidden" aria-live="polite"><span>🔥</span><b>All done for today</b></div>
 
   <!-- printing: white pages, filled when you press Print -->
   <div id="printRoot"></div>
@@ -976,6 +1044,7 @@ function visitApp(){
   }).withSuccessHandler(function(r){
     if(!r||r.count===undefined)return;
     STREAK_ERR=''; STREAK=r; store('pe_streak',r); drawStreak(false);
+    if(r.stories)setStories(r.stories);
   }).visitApp();
 }
 function streakInfo(){
@@ -992,9 +1061,138 @@ function streakInfo(){
 }
 drawStreak(false); visitApp();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&STREAK.last!==phoneToday())visitApp(); });
+
+/* ===================================================================
+ * STORIES (8 Dec): your month and your year as full-screen cards,
+ * like the Ahavah review. Tap right for the next card, left to go back.
+ * Every number comes from your sheet (Stories.gs reads it as My year does).
+ * =================================================================== */
+var ST={cards:[],i:0,kind:'',title:''};
+function stPct(x){ return x===null||x===undefined?'–':(Math.round(x*10)/10)+'%'; }
+function stCard(bg,html,acts){ return {bg:bg,html:html,acts:acts||''}; }
+function stOpen(title,cards){
+  ST={cards:cards,i:0,title:title};
+  var el=document.getElementById('story'); el.classList.remove('hidden'); document.body.style.overflow='hidden'; stDraw();
+}
+function stClose(){ document.getElementById('story').classList.add('hidden'); document.getElementById('story').innerHTML=''; document.body.style.overflow=''; }
+function stGo(k){ var n=ST.i+k; if(n<0)return; if(n>=ST.cards.length){ stClose(); return; } ST.i=n; stDraw(); }
+function stDraw(){
+  var c=ST.cards[ST.i], el=document.getElementById('story');
+  el.innerHTML='<div class="bg b'+c.bg+'"></div><div class="shade"></div>'+
+    '<div class="bars">'+ST.cards.map(function(_,k){return '<i class="'+(k<=ST.i?'on':'')+'"></i>';}).join('')+'</div>'+
+    '<div class="who">'+h(ST.title)+'</div>'+
+    '<button class="x" onclick="stClose()" aria-label="Close">'+svgIcon('<path d="M6 6l12 12M18 6L6 18"/>',20,2.6)+'</button>'+
+    '<div class="tapl" onclick="stGo(-1)"></div><div class="tapr" onclick="stGo(1)"></div>'+
+    '<div class="card-s" onclick="stGo(1)">'+c.html+'</div>'+(c.acts?'<div class="acts">'+c.acts+'</div>':'');
+}
+function stLoading(title){ stOpen(title,[stCard(0,'<div class="k">'+h(title)+'</div><div class="big name">Getting it ready…</div>')]); }
+function stFail(e){ stOpen(ST.title||'Story',[stCard(0,'<div class="k">Not ready</div><div class="big name">That did not open</div><div class="line">'+h(e&&e.message?e.message:(e||'Try again in a moment.'))+'</div>')]); }
+
+function playMonth(ym){
+  var mn=['January','February','March','April','May','June','July','August','September','October','November','December'][Number(ym.slice(5,7))-1];
+  stLoading('Your '+mn);
+  google.script.run.withFailureHandler(stFail).withSuccessHandler(function(d){
+    if(!d||d.error){ stFail(d&&d.error); return; }
+    var T='Your '+d.monthName, c=[];
+    if(d.empty){ stOpen(T,[stCard(0,'<div class="k">'+h(d.monthName+' '+d.year)+'</div><div class="big name">No reports this month</div><div class="line">A new month is a fresh start.</div>')]); return; }
+    c.push(stCard(0,'<div class="k">'+d.year+'</div><div class="big">'+h(d.monthName)+'</div><div class="line">Your month, in five cards.</div><div class="small">Tap to begin</div>'));
+    c.push(stCard(1,'<div class="k">Your score</div><div class="big">'+stPct(d.score)+'</div><div class="line">'+(d.diff===null?'Your first month with a score.':d.diff>0?'Up '+d.diff+' points on '+h(d.prevName)+'.':d.diff<0?'Down '+(-d.diff)+' points on '+h(d.prevName)+'.':'The same as '+h(d.prevName)+'.')+'</div>'));
+    if(d.faithful) c.push(stCard(2,'<div class="k">Most faithful</div><div class="big name">'+h(d.faithful.name)+'</div><div class="line">'+d.faithful.days+' days in '+h(d.monthName)+'.</div>'));
+    if(d.bestArea) c.push(stCard(3,'<div class="k">Grew most</div><div class="big name">'+h(d.bestArea.name)+'</div><div class="line">'+stPct(d.bestArea.rate)+' this month.</div>'+(d.lowArea?'<div class="small">Give more to '+h(d.lowArea.name)+' ('+stPct(d.lowArea.rate)+').</div>':'')));
+    c.push(stCard(4,'<div class="k">You showed up</div><div class="big">'+d.reported+' days</div><div class="line">Longest run: '+d.run+(d.run===1?' day':' days')+' in a row'+(d.hours?'<br>'+d.hours+' hours given to your tasks':'')+'.</div>'+
+      (d.purity?'<div class="small">Purity: '+d.purity.clean+' of '+d.purity.of+' days clean.</div>':''),
+      '<button onclick="stClose()">Done</button>'));
+    stOpen(T,c);
+  }).getMonthStory(ym);
+}
+function playYear(y){
+  stLoading('Your '+y);
+  google.script.run.withFailureHandler(stFail).withSuccessHandler(function(Y){
+    if(!Y||Y.error){ stFail(Y&&Y.error); return; }
+    var S=Y.story||{}, T='Your '+Y.year, c=[];
+    c.push(stCard(0,'<div class="k">Personal Evaluation</div><div class="big">'+Y.year+'</div>'+(S.purpose?'<div class="line">“'+h(S.purpose)+'”</div>':'<div class="line">Your year, card by card.</div>')+'<div class="small">Tap to begin</div>'));
+    var ov=Y.overall||{};
+    c.push(stCard(1,'<div class="k">Your year’s score</div><div class="big">'+stPct(ov.score)+'</div><div class="line">'+h(ov.verdict||'')+(Y.lastYear&&Y.lastYear.diff!==null?'. '+(Y.lastYear.diff>=0?'Up ':'Down ')+Math.abs(Y.lastYear.diff)+' points on '+Y.lastYear.year+'.':'.')+'</div>'));
+    var ms=(Y.months||[]).filter(function(m){return m.score!==null;});
+    if(Y.best&&ms.length>1){ var mx=Math.max.apply(null,ms.map(function(m){return m.score;}))||1;
+      c.push(stCard(2,'<div class="k">Your best month</div><div class="big name">'+h(Y.best.name)+'</div><div class="line">'+stPct(Y.best.score)+'</div><div class="strip">'+
+        Y.months.map(function(m){ var hgt=m.score===null?4:Math.max(6,Math.round(m.score/mx*100)); return '<span class="'+(Y.best&&m.m===Y.best.m?'best':'')+'"><i style="height:'+hgt+'%"></i>'+h(m.short.charAt(0))+'</span>'; }).join('')+'</div>')); }
+    if(Y.areas&&Y.areas[0]) c.push(stCard(4,'<div class="k">Your strongest area</div><div class="big name">'+h(Y.areas[0].name)+'</div><div class="line">'+stPct(Y.areas[0].rate)+' across the year.</div>'));
+    var top=Y.highlights&&Y.highlights.topTasks&&Y.highlights.topTasks[0];
+    if(top) c.push(stCard(2,'<div class="k">Most faithful</div><div class="big name">'+h(top.name||top.id)+'</div><div class="line">Ticked on '+top.days+' days.</div>'));
+    if(Y.hashtags&&Y.hashtags.length) c.push(stCard(1,'<div class="k">What you showed up for</div><div class="big name">#'+h(Y.hashtags[0].tag)+'</div><div class="line">'+Y.hashtags[0].times+' times.</div><div class="tags">'+Y.hashtags.slice(1,5).map(function(t){return '<span>#'+h(t.tag)+' · '+t.times+'</span>';}).join('')+'</div>'));
+    if(S.hours) c.push(stCard(3,'<div class="k">Time you gave</div><div class="big">'+S.hours+' hours</div><div class="line">Spent on the tasks you ticked.</div>'));
+    var st=Y.streaks||{};
+    c.push(stCard(0,'<div class="k">You showed up</div><div class="big">'+(st.reported||0)+' days</div><div class="line">Longest run: '+((st.dayRun&&st.dayRun.len)||0)+' days in a row.</div>'+(S.weeks&&S.weeks.total?'<div class="small">'+S.weeks.reported+' of '+S.weeks.total+' weeks with a report.</div>':'')));
+    if(st.purity&&st.purity.longestRun) c.push(stCard(2,'<div class="k">Purity</div><div class="big name">'+h(st.purity.longestRun)+'</div><div class="line">Your longest clean run.</div>'));
+    if(S.type) c.push(stCard(5,'<div class="k">This year, you were…</div><div class="big name">'+h(S.type.name)+'</div><div class="line">'+h(S.type.line)+'</div>'));
+    var nx=Y.year+1, acts='';
+    if(!S.nextPlanned) acts+='<button onclick="stClose();openNextYear()">Plan '+nx+'</button>';
+    acts+='<button class="ghost" onclick="stShare()">Share</button>';
+    if(S.verse) c.push(stCard(4,'<div class="k">A verse for your year</div><div class="verse">“'+h(S.verse.text)+'”</div><div class="small">'+h(S.verse.ref)+' (WEB)</div>',acts));
+    ST.share='My '+Y.year+': '+stPct(ov.score)+(Y.best?', best month '+Y.best.name:'')+(S.type?'. This year I was '+S.type.name+'.':'.');
+    stOpen(T,c);
+  }).getYearStory(y);
+}
+function stShare(){
+  var t=ST.share||'';
+  if(navigator.share){ navigator.share({text:t}).catch(function(){}); return; }
+  try{ navigator.clipboard.writeText(t); alert('Copied.'); }catch(e){ prompt('Copy this',t); }
+}
+function openStoriesList(){
+  var now=new Date(), y=now.getFullYear(), m=now.getMonth(), mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], o='';
+  function chips(yr,upto){ var b=''; for(var k=0;k<upto;k++){ var ym=yr+'-'+('0'+(k+1)).slice(-2); b+='<button class="secondary" onclick="closeM(\'storiesM\');playMonth(\''+ym+'\')">'+mn[k]+'</button>'; } return b; }
+  if(m>0) o+='<div class="lab">Months of '+y+'</div><div class="mchips">'+chips(y,m)+'</div>';
+  o+='<div class="lab">Months of '+(y-1)+'</div><div class="mchips">'+chips(y-1,12)+'</div>';
+  o+='<button class="full" onclick="closeM(\'storiesM\');playYear('+y+')">Your '+y+' story</button>';
+  o+='<button class="secondary full" style="margin-top:10px" onclick="closeM(\'storiesM\');playYear('+(y-1)+')">Your '+(y-1)+' story</button>';
+  document.getElementById('storiesList').innerHTML=o;
+  document.getElementById('storiesM').classList.remove('hidden');
+}
+
+/* ---------- Report: step through days, look back, find a task ---------- */
+function stepDay(k){
+  var el=document.getElementById('rDate'); if(!el.value)return;
+  var p=el.value.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]+k);
+  var v=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  if(v>phoneToday())return;
+  el.value=v; loadReportForm();
+}
+function lookBack(f){
+  var n=document.getElementById('dNext'); if(n)n.disabled=!(f&&f.date<phoneToday());
+  var e=document.getElementById('rLook'); if(!e||!f)return;
+  if(f.date===phoneToday()){ e.innerHTML=''; return; }
+  var done=(f.alreadyTicked||[]).length, p=f.date.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+  var label=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  e.innerHTML=done?'<b>'+h(label)+'</b>: '+done+(done===1?' task':' tasks')+' done, shown under Done.':h(label)+': nothing reported yet.';
+}
+function reportSearch(){
+  var box=document.getElementById('rSearch'), root=document.getElementById('rTasks'); if(!box||!root)return;
+  var q=box.value.trim().toLowerCase();
+  root.querySelectorAll('details').forEach(function(d){ if(q){ if(!d.hasAttribute('data-was'))d.setAttribute('data-was',d.open?'1':'0'); d.open=true; } else if(d.hasAttribute('data-was')){ d.open=d.getAttribute('data-was')==='1'; d.removeAttribute('data-was'); } });
+  root.querySelectorAll('.card.ticks').forEach(function(card){
+    var any=false;
+    card.querySelectorAll('label').forEach(function(l){ var hit=!q||l.textContent.toLowerCase().indexOf(q)!==-1; l.style.display=hit?'':'none'; if(hit)any=true; });
+    var sep=card.querySelector('.ticks-done-sep'); if(sep)sep.style.display=q&&!card.querySelector('label.ticked:not([style*="none"])')?'none':'';
+    card.style.display=any?'':'none';
+    var hd=card.previousElementSibling; if(hd&&hd.tagName==='H3')hd.style.display=any?'':'none';
+  });
+}
+/* ---------- All done for today ---------- */
+var WAS_ALL_DONE=false;
+function checkAllDone(done,total){
+  var all=total>0&&done===total&&FORM&&FORM.date===phoneToday();
+  if(all&&!WAS_ALL_DONE){ var e=document.getElementById('allDone'); e.classList.remove('hidden'); e.style.animation='none'; void e.offsetWidth; e.style.animation=''; setTimeout(function(){ e.classList.add('hidden'); },1900); }
+  WAS_ALL_DONE=all;
+}
+/* ---------- Plan next year: the quick way ---------- */
+function nyCarryAll(){
+  NY.areas.forEach(function(a){ if(a.goal&&a.goal.act==='drop')a.goal.act='keep'; a.tasks.forEach(function(t){ if(!t.ended)t.act='keep'; }); });
+  NY.step=NY.areas.length; nyDraw(); window.scrollTo(0,0);
+}
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 1 Dec-j · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 8 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1124,12 +1322,12 @@ function renderDashboard(d){
   o+='<div class="card hero">'+ring(d.headline,hp)+'<div class="txt"><div class="lbl">Your score</div><div class="big">'+h(d.verdict)+'</div>'+
      '<div class="sub">'+h(d.direction)+'</div></div></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
-  o+='<button class="secondary full" style="min-height:62px;border-radius:22px;margin-bottom:14px;display:flex;align-items:center;gap:14px;text-align:left;background:var(--bar);padding:0 16px" onclick="openMyYear(\'dashboard\')">'+
-     '<span class="ic" style="width:40px;height:40px;flex:0 0 40px;border-radius:20px;background:var(--bg);border:1px solid var(--barline);color:var(--aqua);display:flex;align-items:center;justify-content:center">'+svgIcon('<path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/>',20,2)+'</span>'+
-     '<span style="flex:1"><b style="display:block;font-size:16px">My year</b><span class="muted" style="font-size:13px;font-weight:400">Your '+h(d.filters.year)+', broken down</span></span>'+svgIcon('<path d="M9 5l7 7-7 7"/>',18,2.4)+'</button>';
   o+='<div id="dToday"></div>';
-  o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Off-day',d.offDay)+stat('Days reported',d.daysReported)+
-     stat('Strongest area',d.strongest)+stat('Problems',d.problems.length)+'</div>';
+  o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
+  // (8 Dec) a calmer Home: the rest is one tap away, nothing removed
+  var homeOpen=store('pe_homeMore')==='1';
+  o+='<details class="homemore"'+(homeOpen?' open':'')+' ontoggle="store(\'pe_homeMore\',this.open?\'1\':\'0\')"><summary><span>More figures</span><small>Week, chart, areas, Purity</small>'+svgIcon('<path d="M5 9l7 7 7-7"/>',18,2.6)+'</summary>';
+  o+='<div class="grid2" style="margin-top:4px">'+stat('Off-day',d.offDay)+stat('Problems',d.problems.length)+'</div>';
   o+='<h3>This is your week</h3><div class="card" style="font-size:15px;line-height:1.55">'+h(d.weakestNote)+'</div>';
   if(d.sitUp.length){
     o+='<h3>Sit up: where effort pays most</h3><div class="card"><table class="t"><tr><th>Task</th><th>Area</th><th class="r">Now</th><th class="r">Gain</th></tr>'+
@@ -1148,6 +1346,7 @@ function renderDashboard(d){
      (d.purityNote?'<br><br>'+h(d.purityNote):'')+'</div>';
   o+='<h3>Consider for next year</h3><div class="card">'+(d.considerNext.length?d.considerNext.map(function(c){return '<div class="row"><span>'+h(c)+'</span></div>';}).join(''):
      '<p class="muted" style="margin:0">Nothing yet. Use Report → Extra achievement when you do something off-plan.</p>')+'</div>';
+  o+='</details>';
   document.getElementById('dBody').innerHTML=o;
   renderToday();
 }
@@ -1234,12 +1433,13 @@ function renderToday(){
  * here when there is a fix, or marked as seen when it only needs noticing.
  * Marked ones stay hidden while the problem reads the same.
  */
+var STORIES=(store('pe_streak')||{}).stories||[], PROG_LIVE=false;
 function renderBell(list){
   PROBLEMS=list||[];
-  var b=document.getElementById('bellBadge');
-  b.textContent=PROBLEMS.length; b.classList.toggle('hidden',!PROBLEMS.length);
-  document.getElementById('bellBtn').setAttribute('aria-label',PROBLEMS.length?(PROBLEMS.length+(PROBLEMS.length===1?' problem':' problems')+' to fix'):'No problems');
-  document.getElementById('bell').innerHTML=PROBLEMS.length?'<div class="notif-head">Problems to fix</div>'+PROBLEMS.map(function(p,i){
+  var b=document.getElementById('bellBadge'), n=PROBLEMS.length+STORIES.length;
+  b.textContent=n; b.classList.toggle('hidden',!n);
+  document.getElementById('bellBtn').setAttribute('aria-label',n?(n+(n===1?' notice':' notices')):'Nothing new');
+  document.getElementById('bell').innerHTML=(PROBLEMS.length?'<div class="notif-head">Problems to fix</div>'+PROBLEMS.map(function(p,i){
     var f=p.fix, act='';
     if(f&&f.kind==='date')act='<input type="date" id="fixDate'+i+'" value="'+h(f.current)+'" max="'+h(BOOT.today)+'"><button class="small" onclick="fixDate('+i+')">Save date</button>';
     if(f&&f.kind==='addDay')act='<button class="small" onclick="fixDay('+i+')">Add '+h(f.day)+' to '+h(f.taskId)+'\u2019s days</button>';
@@ -1248,7 +1448,20 @@ function renderBell(list){
     if(f&&f.kind==='filters')act='<button class="small" onclick="fixFilters()">Reset the filters</button>';
     return '<div class="notif-item">'+h(p.text)+'<div class="notif-actions">'+act+
       '<button class="small secondary" onclick="ackProb('+i+')">Mark as seen</button><span id="fixMsg'+i+'" class="saving"></span></div></div>';
-  }).join(''):'<div class="notif-item muted" style="text-align:center;padding:22px 16px">All clear. No problems.</div>';
+  }).join(''):'<div class="notif-item muted" style="text-align:center;padding:16px">All clear. No problems.</div>')+
+  (STORIES.length?'<div class="notif-head foryou">For you</div>'+STORIES.map(function(x,i){
+    var ic=x.kind==='plan'?'<path d="M12 5v14M5 12h14"/>':x.kind==='year'?'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6-4.5-4.1 6.1-.7z"/>':'<path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/>';
+    return '<button class="notif-story" onclick="openNotice('+i+')"><span class="nsi">'+svgIcon(ic,20,2.2)+'</span><span class="nst"><b>'+h(x.title)+'</b><small>'+h(x.sub)+'</small></span>'+svgIcon('<path d="M9 5l7 7-7 7"/>',18,2.4)+'</button>';
+  }).join(''):'');
+}
+function setStories(list){ STORIES=list||[]; renderBell(PROBLEMS); }
+function openNotice(i){
+  var x=STORIES[i]; if(!x)return;
+  toggleBell();
+  if(x.kind==='plan'){ openNextYear(); return; }
+  if(x.kind!=='plan'){ STORIES.splice(i,1); renderBell(PROBLEMS);
+    google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(l){ if(l)setStories(l); }).markStorySeen(x.key); }
+  if(x.kind==='month')playMonth(x.ym); else playYear(x.year);
 }
 function fixMsg(i,t){var e=document.getElementById('fixMsg'+i);if(e)e.textContent=t;}
 function ackProb(i){
@@ -1454,6 +1667,7 @@ function loadReportForm(){
     var pc=purposeCard(Number(f.date.slice(0,4)),false);      // (1 Dec) purpose folded away at the bottom
     if(pc&&!ARRANGE)o+='<details class="pfold"><summary>Purpose for '+f.date.slice(0,4)+'</summary>'+pc+'</details>';
     document.getElementById('rTasks').innerHTML=o;
+    lookBack(f); setTimeout(reportSearch,0);
     var dr=store('pe_draft');
     if(!(keep.length&&keepDate===f.date)){ keep=(dr&&dr.date===f.date&&dr.ticks)||[]; keepDate=f.date; }
     if(keep.length&&!ARRANGE)[].slice.call(document.querySelectorAll('#rTasks input:not(:disabled)')).forEach(function(c){ if(keep.indexOf(c.value)!==-1){ c.checked=true; tickMove(c,true); } });
@@ -1505,7 +1719,7 @@ function tickMove(input,quiet){
     card.insertBefore(label,next);
     if(sep&&!card.querySelector('label.ticked'))sep.remove();
   }
-  if(!quiet){ saveDraft(); drawProgress(); drawStreak(false); }
+  if(!quiet){ saveDraft(); PROG_LIVE=true; drawProgress(); PROG_LIVE=false; drawStreak(false); }
 }
 /** Ticks not yet submitted are kept on the phone, so leaving Report or closing the app loses nothing. */
 function saveDraft(){
@@ -1537,6 +1751,7 @@ function drawProgress(){
   if(!items.length){ e.style.display='none'; return; }
   items.forEach(function(t){ var m=Number(t.mins)||0, w=m>0?m:5; wAll+=w; if(on[t.option]){ done++; wDone+=w; } else left+=m; });
   var pct=Math.round(wDone/wAll*100);
+  if(PROG_LIVE)checkAllDone(done,items.length); else WAS_ALL_DONE=done===items.length;
   e.style.display='';
   var now=new Date(), mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1), dayLeft=Math.max(0,Math.floor((mid-now)/60000));
   var isToday=FORM.date===phoneToday(), free=dayLeft-left;
@@ -2433,7 +2648,7 @@ function openNextYear(){
 function nyBody(x){ document.getElementById('nyBody').innerHTML=x; }
 function nyErr(t){ nyBody('<div class="headrow"><button class="back" onclick="showView(\'more\')" aria-label="Back to More">'+svgIcon('<path d="M15 5l-7 7 7 7"/>',20,2.4)+'</button><h1>Plan next year</h1></div><div class="card error">'+h(t||'Something went wrong.')+'</div>'); }
 function nyInit(d){
-  NY.d=d; NY.step=0;
+  NY.d=d; NY.step=0; NY.purpose=undefined;
   NY.areas=d.areas.filter(function(a){return a.goal||a.tasks.length||a.added.length;}).map(function(a){
     var g=a.goal?{act:a.goal.action,Goal:a.goal.Goal,SuccessMeasure:a.goal.SuccessMeasure,e:a.goal.edit||{Goal:a.goal.Goal,SuccessMeasure:a.goal.SuccessMeasure}}:null;
     function item(t,act,src){ return {TaskID:t.TaskID,TaskName:t.TaskName,Pattern:t.Pattern,Days:t.Days,Mode:t.Mode,N:t.N,rate:t.rate,ended:t.ended,act:act,
@@ -2451,6 +2666,7 @@ function nyDraw(){
   if(NY.res){ nyBody(head+nyDone()); return; }
   if(NY.step>=n){ nyBody(head+nyReview()); return; }
   var a=NY.areas[NY.step], ai=NY.step, o='';
+  if(NY.step===0) o+='<div class="card carry"><b>Quick way</b><p>Carry all of '+d.from+' into '+d.to+' as it is, set your purpose, save. Then change anything in Plan.</p><button class="full" onclick="nyCarryAll()">Carry everything over</button></div>';
   if(NY.step===0) o+='<p class="muted" style="margin:0 2px 12px">Your '+d.from+' goals and tasks. For each one choose <b>Keep</b>, <b>Change</b> or <b>Drop</b> for '+d.to+'. Your '+d.from+' rate is on the right, to help you decide.'+(d.exists?' You saved a '+d.to+' plan before: this shows what you chose.':'')+'</p>';
   // goal
   o+='<div class="card">';
@@ -2536,6 +2752,7 @@ function nyReview(){
   if(cnt>d.room.tasks) p.errs.push('That is '+cnt+' tasks, but there is room for '+d.room.tasks+'. Drop '+(cnt-d.room.tasks)+'.');
   var o='<div class="grid2"><div class="stat"><p class="stat-value">'+p.goals.length+'</p><p class="stat-label">goals</p></div><div class="stat"><p class="stat-value">'+cnt+'</p><p class="stat-label">tasks for '+d.to+'</p></div></div>'+
     '<div class="card" style="margin-top:10px">'+[['Kept as they are',c.keep],['Changed',c.change],['New',c['new']],['Dropped',c.drop]].map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('')+'</div>'+
+    '<div class="lab">Purpose for '+d.to+'</div><textarea id="nyPurpose" rows="3" placeholder="The one statement your '+d.to+' goals serve" oninput="NY.purpose=this.value">'+h(NY.purpose!==undefined?NY.purpose:(purposeOf(d.to)||purposeOf(d.from)||''))+'</textarea>'+
     '<div class="lab">'+d.to+' starts on</div><input type="date" id="nyStart" value="'+h(d.start)+'" min="'+d.to+'-01-01" max="'+d.to+'-12-31">'+
     '<h3>What happens when you save</h3><div class="card" style="font-size:14.5px;line-height:1.5;color:var(--sec)">'+
     '<p style="margin:0 0 8px"><b style="color:var(--text)">Your sheet:</b> a '+d.to+' block goes on YEAR_PLAN, set out like '+d.from+'. Your '+d.from+' rows stay as they are.'+(d.older.length?' '+d.older.join(', ')+' moves to the PAST YEARS tab with its figures saved, so My year can still show it.':'')+'</p>'+
@@ -2553,6 +2770,9 @@ function nySave(){
     .withSuccessHandler(function(r){
       if(!r||r.error){btn.disabled=false;btn.textContent='Save '+d.to+' plan';document.getElementById('nyMsg').innerHTML='<div class="error">'+h(r&&r.error||'Not saved.')+'</div>';return;}
       NY.res=r; if(r.plan){PLAN=r.plan;} PLAN_YEAR=d.to; MY.opts=null; nyDraw(); window.scrollTo(0,0); refreshDashboardQuietly();
+      var pt=String((document.getElementById('nyPurpose')||{}).value||NY.purpose||'').trim();
+      if(pt&&pt!==purposeOf(d.to)) google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(x){ if(x&&x.purposes)PLAN=x; }).setPurpose(d.to,pt);
+      STORIES=STORIES.filter(function(x){return x.kind!=='plan';}); renderBell(PROBLEMS);
     }).saveNextYearPlan({to:d.to,start:document.getElementById('nyStart').value,goals:p.goals,tasks:p.tasks});
 }
 function nyDone(){
