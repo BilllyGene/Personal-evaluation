@@ -593,6 +593,15 @@
     .story .shsheet small{color:#9FBBCB;text-align:center;font-size:13px;margin-top:-4px}
     .stset{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
     .stset label{font-size:15px;color:var(--text)}.stset input,.stset select{width:auto;min-width:0;max-width:150px;margin:0}
+    .charthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 4px 10px}
+    .charthead h3{margin:0}
+    .seg.mini{flex:0 0 auto;width:auto;margin:0;padding:3px}.seg.mini button{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:13px}
+    .story .sumcard{width:100%}
+    .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin-top:18px}
+    .sumgrid div span{display:block;font-size:14px;font-weight:700;opacity:.82}
+    .sumgrid div b{display:block;font-size:clamp(24px,7.4vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.1;overflow-wrap:normal;word-break:normal}
+    .sumgrid div b.w{font-size:clamp(17px,5vw,22px);line-height:1.2}
+    .story .sumcard .big{font-size:clamp(28px,8.6vw,38px);line-height:1.08}
     .homemore{margin-top:14px}
     .homemore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:22px;padding:16px 18px;min-height:56px;box-sizing:border-box}
     .homemore>summary::-webkit-details-marker{display:none}
@@ -769,7 +778,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec-c</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -1092,6 +1101,11 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 var ST={cards:[],i:0,kind:'',title:''};
 function stPct(x){ return x===null||x===undefined?'–':(Math.round(x*10)/10)+'%'; }
 function stCard(bg,html,acts){ return {bg:bg,html:html,acts:acts||''}; }
+/** The summary card: the whole month or year on one card, made to be shared as one picture or one PDF page. */
+function stSummary(bg,title,lead,grid,acts){
+  var c=stCard(bg,'<div class="sumcard"><div class="k">'+h(title)+'</div><div class="big name">'+h(lead)+'</div><div class="sumgrid">'+grid.map(function(g){ return '<div><span>'+h(g[0])+'</span><b'+(String(g[1]).length>7?' class="w"':'')+'>'+h(g[1])+'</b></div>'; }).join('')+'</div></div>',acts);
+  c.summary=true; return c;
+}
 function stOpen(title,cards){
   ST={cards:cards,i:0,title:title};
   var el=document.getElementById('story'); el.classList.remove('hidden'); document.body.style.overflow='hidden'; stDraw();
@@ -1123,8 +1137,12 @@ function playMonth(ym){
     if(d.faithful) c.push(stCard(2,'<div class="k">Most faithful</div><div class="big name">'+h(d.faithful.name)+'</div><div class="line">'+d.faithful.days+' days in '+h(d.monthName)+'.</div>'));
     if(d.bestArea) c.push(stCard(3,'<div class="k">Grew most</div><div class="big name">'+h(d.bestArea.name)+'</div><div class="line">'+stPct(d.bestArea.rate)+' this month.</div>'+(d.lowArea?'<div class="small">Give more to '+h(d.lowArea.name)+' ('+stPct(d.lowArea.rate)+').</div>':'')));
     c.push(stCard(4,'<div class="k">You showed up</div><div class="big">'+d.reported+' days</div><div class="line">Longest run: '+d.run+(d.run===1?' day':' days')+' in a row'+(d.hours?'<br>'+d.hours+' hours given to your tasks':'')+'.</div>'+
-      (d.purity?'<div class="small">Purity: '+d.purity.clean+' of '+d.purity.of+' days clean.</div>':''),
-      '<button onclick="stClose()">Done</button>'));
+      (d.purity?'<div class="small">Purity: '+d.purity.clean+' of '+d.purity.of+' days clean.</div>':'')));
+    var g=[['Score',stPct(d.score)],['Days showed up',String(d.reported)],['Hours given',String(d.hours||0)],['Longest run',d.run+(d.run===1?' day':' days')]];
+    if(d.faithful)g.push(['Most faithful',d.faithful.name]); if(d.bestArea)g.push(['Grew most',d.bestArea.name]);
+    if(d.purity)g.push(['Purity',d.purity.clean+' of '+d.purity.of+' clean']);
+    c.push(stSummary(0,'My '+d.monthName+' '+d.year,d.diff===null?'My month':(d.diff>=0?'Up '+d.diff+' points':'Down '+(-d.diff)+' points'),g,
+      '<button onclick="stClose()">Done</button><button class="ghost" onclick="stShareMenu()">Share my month</button>'));
     stOpen(T,c);
   }).getMonthStory(ym);
 }
@@ -1155,7 +1173,11 @@ function playYear(y){
     var nx=Y.year+1, acts='';
     if(!S.nextPlanned) acts+='<button onclick="stClose();openNextYear()">Plan '+nx+'</button>';
     acts+='<button class="ghost" onclick="stShareMenu()">Share</button>';
-    if(S.verse) c.push(stCard(4,'<div class="k">A verse for your year</div><div class="verse">“'+h(S.verse.text)+'”</div><div class="small">'+h(S.verse.ref)+' (WEB)</div>',acts));
+    if(S.verse) c.push(stCard(4,'<div class="k">A verse for your year</div><div class="verse">“'+h(S.verse.text)+'”</div><div class="small">'+h(S.verse.ref)+' (WEB)</div>'));
+    var yg=[['Score',stPct(ov.score)],['Days showed up',String(st.reported||0)],['Hours given',String(S.hours||0)],['Longest run',((st.dayRun&&st.dayRun.len)||0)+' days']];
+    if(Y.best)yg.push(['Best month',Y.best.name]); if(Y.areas&&Y.areas[0])yg.push(['Strongest area',Y.areas[0].name]);
+    if(top)yg.push(['Most faithful',top.name||top.id]); if(st.purity&&st.purity.longestRun)yg.push(['Purity',st.purity.longestRun]);
+    c.push(stSummary(5,'My '+Y.year,S.type?'This year, I was… '+S.type.name:'My year',yg,acts.replace('>Share<','>Share my year<')));
     ST.share='My '+Y.year+': '+stPct(ov.score)+(Y.best?', best month '+Y.best.name:'')+(S.type?'. This year I was '+S.type.name+'.':'.');
     stOpen(T,c);
     if(ST_SHARE_NEXT){ ST_SHARE_NEXT=false; stShareMenu(); }
@@ -1225,8 +1247,8 @@ function openScoreDetail(){
 }
 /** Your sheet writes "last logged 6 December · not in the headline" for a clean task. In plain words: */
 function areaWords(a){
-  var st=String(a.status||''), m=st.match(/last logged ([^·]+?)\s*(·|$)/i);
-  if(m){ a=Object.assign({},a); a.status='Last slip: '+m[1].trim()+(/not in the headline/i.test(st)?' · kept out of your score':''); }
+  var st=String(a.status||''), m=st.match(/last logged (.+?)\s*(?:·| - |$)/i);
+  if(m){ a=Object.assign({},a); a.status='Last slip: '+m[1].trim()+(/not in the headline/i.test(st)?' · kept out of your score':/counts in the headline/i.test(st)?' · clean days count in your score':''); }
   return a;
 }
 
@@ -1239,6 +1261,7 @@ function stParts(c){
   var q=function(s){ var e=d.querySelector(s); return e?e.textContent.trim():''; };
   return { bg:c.bg, k:q('.k'), big:q('.big')||'', verse:q('.verse'), line:q('.line'), small:q('.small'),
     tags:[].map.call(d.querySelectorAll('.tags span'),function(e){return e.textContent;}),
+    grid:[].map.call(d.querySelectorAll('.sumgrid div'),function(e){ return {l:e.querySelector('span').textContent,v:e.querySelector('b').textContent}; }),
     strip:[].map.call(d.querySelectorAll('.strip span'),function(e){ var i=e.querySelector('i'); return {h:parseFloat(i.style.height)||4,l:e.textContent,best:e.classList.contains('best')}; }) };
 }
 function stWrap(ctx,text,maxW){ var words=String(text).split(/\s+/), lines=[], cur=''; words.forEach(function(w){ var t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur)lines.push(cur); return lines; }
@@ -1248,6 +1271,14 @@ function stDrawCanvas(c){
   pal[1].forEach(function(b){ var g=x.createRadialGradient(b[1]*W,b[2]*H,0,b[1]*W,b[2]*H,W*0.85); g.addColorStop(0,b[0]); g.addColorStop(1,'rgba(0,0,0,0)'); x.globalAlpha=.85; x.fillStyle=g; x.fillRect(0,0,W,H); });
   x.globalAlpha=1; var F='"Plus Jakarta Sans",-apple-system,system-ui,sans-serif', L=90, MW=W-2*L, y=620;
   x.fillStyle='rgba(255,255,255,.85)'; x.font='700 40px '+F; x.fillText((ST.title||'').toUpperCase(),L,170);
+  if(P.grid.length){ y=400; if(P.k){ x.font='700 46px '+F; x.fillStyle='rgba(255,255,255,.88)'; x.fillText(P.k,L,y); y+=20; }
+    var bs=96; x.font='800 '+bs+'px '+F; var bl=stWrap(x,P.big,MW); while(bl.length>3&&bs>60){ bs-=8; x.font='800 '+bs+'px '+F; bl=stWrap(x,P.big,MW); }
+    x.fillStyle='#fff'; bl.forEach(function(l){ y+=bs*1.12; x.fillText(l,L,y); }); y+=130;
+    var cw=MW/2; P.grid.forEach(function(g,i){ var cx=L+(i%2)*cw, cy=y+Math.floor(i/2)*230;
+      x.font='700 40px '+F; x.fillStyle='rgba(255,255,255,.8)'; x.fillText(g.l,cx,cy);
+      var vs=g.v.length>9?70:100; x.font='800 '+vs+'px '+F; while(x.measureText(g.v).width>cw-30&&vs>40){ vs-=6; x.font='800 '+vs+'px '+F; }
+      x.fillStyle='#fff'; x.fillText(g.v,cx,cy+vs+14); });
+    x.fillStyle='rgba(255,255,255,.7)'; x.font='700 36px '+F; x.fillText('Personal Evaluation',L,H-120); return cv; }
   if(P.k){ x.font='700 46px '+F; x.fillStyle='rgba(255,255,255,.88)'; x.fillText(P.k,L,y); y+=40; }
   var main=P.verse||P.big, size=P.verse?72:(main.length>14?120:180);
   x.font='800 '+size+'px '+F; var ls=stWrap(x,main,MW); while(ls.length>4&&size>60){ size-=10; x.font='800 '+size+'px '+F; ls=stWrap(x,main,MW); }
@@ -1268,10 +1299,19 @@ function stShareFile(file,label){
 function stShareMenu(){
   var el=document.getElementById('story'), old=el.querySelector('.shsheet'); if(old){ old.remove(); return; }
   var d=document.createElement('div'); d.className='shsheet'; d.onclick=function(e){ e.stopPropagation(); };
-  d.innerHTML='<b>Share</b><button onclick="stShareCard()">'+svgIcon('<rect x="6" y="2" width="12" height="20" rx="3"/>',20,2.2)+'This card as a picture</button><small>Good for your WhatsApp status</small>'+
-    '<button id="stPdfBtn" onclick="stSharePdf()">'+svgIcon('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',20,2.2)+'The whole story as a PDF</button>'+
+  var hasSum=ST.cards.some(function(c){return c.summary;});
+  d.innerHTML='<b>Share</b>'+(hasSum?'<button onclick="stShareSummary(\'png\')">'+svgIcon('<rect x="6" y="2" width="12" height="20" rx="3"/>',20,2.2)+'My summary as a picture</button><small>Everything on one picture. Good for WhatsApp status</small>'+
+    '<button onclick="stShareSummary(\'pdf\')">'+svgIcon('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',20,2.2)+'My summary as a PDF</button>':'')+'<button class="ghost" onclick="stShareCard()">'+svgIcon('<rect x="6" y="2" width="12" height="20" rx="3"/>',20,2.2)+'This card as a picture</button>'+
+    '<button class="ghost" id="stPdfBtn" onclick="stSharePdf()">'+svgIcon('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',20,2.2)+'The whole story as a PDF</button>'+
     '<button class="ghost" onclick="this.parentNode.remove()">Cancel</button>';
   el.appendChild(d);
+}
+function stShareSummary(kind){
+  var c=ST.cards.filter(function(x){return x.summary;})[0]; if(!c)return; var cv=stDrawCanvas(c);
+  if(kind==='png'){ stBlob(cv,'image/png').then(function(b){ stShareFile(new File([b],stName(' summary.png'),{type:'image/png'}),ST.title); }); return; }
+  stLoadPdf().then(function(J){ var doc=new J.jsPDF({orientation:'portrait',unit:'px',format:[1080,1920],hotfixes:['px_scaling']});
+    doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,1080,1920); stShareFile(new File([doc.output('blob')],stName(' summary.pdf'),{type:'application/pdf'}),ST.title);
+  }).catch(function(e){ alert(e.message); });
 }
 function stName(ext){ return (ST.title||'My story').replace(/[^A-Za-z0-9 ]/g,'').trim()+(ext||''); }
 function stShareCard(){
@@ -1301,20 +1341,89 @@ function drawStorySettings(){
     if(!o)return; var mm=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p=String(o.yearFrom||'12-20').split('-');
     e.innerHTML='<div class="stset"><label for="ssDay">Year story arrives</label><span style="display:flex;gap:6px"><select id="ssDay" aria-label="Day">'+Array.from({length:31},function(_,i){return '<option'+(i+1===+p[1]?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select id="ssMon" aria-label="Month">'+mm.map(function(m,i){return '<option value="'+(i+1)+'"'+(i+1===+p[0]?' selected':'')+'>'+m+'</option>';}).join('')+'</select></span></div>'+
       '<div class="stset"><label for="ssDays">Days a story stays on Home</label><input id="ssDays" type="number" inputmode="numeric" min="1" max="31" value="'+(o.days||7)+'" style="width:80px"></div>'+
+      (o.purityWeight!=null?'<div class="stset"><label for="ssPw">Purity in your score<small style="display:block;font-weight:500;color:var(--muted)">Share of one life area. 0% = left out</small></label><select id="ssPw">'+[0,10,15,20,25,30,40,50,75,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.purityWeight*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
       '<div class="stset"><label for="ssMonth">Monthly story</label><select id="ssMonth"><option value="on"'+(o.monthly!=='off'?' selected':'')+'>On</option><option value="off"'+(o.monthly==='off'?' selected':'')+'>Off</option></select></div>'+
-      '<button class="secondary full" style="margin-top:14px" onclick="saveStorySettings(this)">Save story settings</button>';
+      '<button class="secondary full" style="margin-top:14px" onclick="saveStorySettings(this)">Save settings</button>';
   }).getStorySettings();
 }
 function saveStorySettings(btn){
   var o={yearFrom:('0'+document.getElementById('ssMon').value).slice(-2)+'-'+('0'+document.getElementById('ssDay').value).slice(-2),
          days:Number(document.getElementById('ssDays').value)||7, monthly:document.getElementById('ssMonth').value};
+  var pw=document.getElementById('ssPw'); if(pw)o.purityWeight=Number(pw.value);
   btn.disabled=true; btn.textContent='Saving…';
-  google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save story settings'; alert(e&&e.message?e.message:e); })
-    .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save story settings'; },1500); if(l)setStories(l); }).setStorySettings(o);
+  google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save settings'; alert(e&&e.message?e.message:e); })
+    .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save settings'; },1500); if(l)setStories(l); }).setStorySettings(o);
+}
+var DASH=null;
+/* ===================================================================
+ * (9 Dec) THE GRAPH: Month (your sheet's monthly scores), Week and Day.
+ * Week and Day are worked out on the phone from two things your sheet
+ * already holds: the tasks due each day (YEAR_PLAN) and the tasks you
+ * ticked (RAW RESPONSES). Score = tasks done of tasks due. Purity is left
+ * out, as in your headline score.
+ * =================================================================== */
+var CHART_MODE=store('pe_chartMode')||'month';
+function setChartMode(m){ CHART_MODE=m; store('pe_chartMode',m); drawChartBox(); }
+function ymdOf(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+/** Tasks due and done on one day (weekly-type tasks are counted once a week, separately). */
+function dayTally(ymd){
+  var f=buildForm(ymd), due=f.groups.due, done=0, w=DASH&&DASH.purityWeight!=null?Number(DASH.purityWeight):0, pd=0, pu=0;
+  due.forEach(function(t){ if(f.alreadyTicked.indexOf(t.id)!==-1)done++; });
+  // Purity: a finished day with no tick is a clean day (counts as done); a tick is a slip. Today waits until it is over.
+  if(w>0&&ymd<ymdOf(new Date())) f.groups.clean.forEach(function(t){ pu+=w; if(f.alreadyTicked.indexOf(t.id)===-1)pd+=w; });
+  return {due:due.length+pu, done:done+pd, tasksDue:due.length, tasksDone:done, weekly:f.groups.weekly.map(function(t){return t.id;}), ticks:f.alreadyTicked};
+}
+function dailySeries(n){
+  var out=[], today=new Date(); today.setHours(12,0,0,0);
+  for(var i=n-1;i>=0;i--){ var d=new Date(today); d.setDate(today.getDate()-i); var t=dayTally(ymdOf(d)); if(i===0&&!t.ticks.length)t={due:0,done:0,tasksDue:0,tasksDone:0};
+    out.push({label:d.getDate()+'', sub:['S','M','T','W','T','F','S'][d.getDay()], tip:d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}), v:t.due?Math.round(t.done/t.due*1000)/10:null, done:t.tasksDone, due:t.tasksDue}); }
+  return out;
+}
+function weeklySeries(n){
+  var out=[], today=new Date(); today.setHours(12,0,0,0);
+  var mon=new Date(today); mon.setDate(today.getDate()-((today.getDay()+6)%7));   // this week's Monday
+  for(var w=n-1;w>=0;w--){
+    var start=new Date(mon); start.setDate(mon.getDate()-7*w), due=0, done=0, td=0, tu=0, wk={}, wkDone={};
+    for(var k=0;k<7;k++){ var d=new Date(start); d.setDate(start.getDate()+k); if(d>today)break;
+      var t=dayTally(ymdOf(d)); if(k>=0&&ymdOf(d)===ymdOf(today)&&!t.ticks.length)break; due+=t.due; done+=t.done; tu+=t.tasksDue; td+=t.tasksDone;
+      t.weekly.forEach(function(id){ wk[id]=1; }); t.ticks.forEach(function(id){ wkDone[id]=1; }); }
+    Object.keys(wk).forEach(function(id){ due++; tu++; if(wkDone[id]){done++; td++;} });
+    out.push({label:start.getDate()+'/'+(start.getMonth()+1), tip:'Week of '+start.toLocaleDateString(undefined,{day:'numeric',month:'short'}), v:due?Math.round(done/due*1000)/10:null, done:td, due:tu});
+  }
+  return out;
+}
+/** A line over any number of points: the high, the low and the latest get their number. */
+function spanChart(pts){
+  var W=330,H=180,L=14,R=14,T=26,B=pts[0]&&pts[0].sub?34:24, n=pts.length, max=10;
+  pts.forEach(function(p){ if(p.v!==null&&p.v>max)max=p.v; }); max=Math.min(100,Math.max(10,Math.ceil(max/10)*10));
+  function x(i){ return L+i*(W-L-R)/Math.max(1,n-1); } function y(v){ return T+(H-T-B)*(1-v/max); }
+  var g='<path d="M'+L+' '+y(max)+'H'+(W-R)+'M'+L+' '+y(max/2)+'H'+(W-R)+'" stroke="#1D4257" stroke-width="1"/><path d="M'+L+' '+y(0)+'H'+(W-R)+'" stroke="#2E5A73" stroke-width="1"/>'+
+    '<text x="'+L+'" y="'+(y(max)-5)+'" font-size="10" fill="#7F98A6">'+max+'%</text>';
+  var d='',pen=false; pts.forEach(function(p,i){ if(p.v===null){pen=false;return;} d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)+' '; pen=true; });
+  var every=n>16?3:n>10?2:1, lab='<g font-size="10" fill="#9FBBCB" text-anchor="middle">';
+  pts.forEach(function(p,i){ if(i%every&&i!==n-1)return; lab+='<text x="'+x(i).toFixed(1)+'" y="'+(H-(p.sub?19:7))+'">'+h(p.label)+'</text>'+(p.sub?'<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" fill="#6F8A99">'+p.sub+'</text>':''); });
+  lab+='</g>';
+  var vals=pts.map(function(p,i){return {v:p.v,i:i};}).filter(function(o){return o.v!==null;}), mark={};
+  if(vals.length){ var hi=vals.reduce(function(a,b){return b.v>=a.v?b:a;}), lo=vals.reduce(function(a,b){return b.v<a.v?b:a;}); mark[hi.i]=1; mark[lo.i]=1; mark[vals[vals.length-1].i]=1; }
+  var dots='<g>'+pts.map(function(p,i){ if(p.v===null)return ''; return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="'+(mark[i]?4:2.6)+'" fill="#4FC3E8" stroke="#0E2836" stroke-width="'+(mark[i]?2:0)+'"><title>'+h(p.tip)+': '+p.done+' of '+p.due+' ('+p.v+'%)</title></circle>'; }).join('')+'</g>';
+  var nums='<g font-size="11" font-weight="800" fill="#E6F3FA" text-anchor="middle" stroke="#0E2836" stroke-width="3" paint-order="stroke">'+Object.keys(mark).map(function(k){ var p=pts[k]; return '<text x="'+Math.min(W-R-8,Math.max(L+8,x(+k))).toFixed(1)+'" y="'+(y(p.v)-9).toFixed(1)+'">'+Math.round(p.v)+'%</text>'; }).join('')+'</g>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line chart of tasks done of tasks due">'+g+'<path d="'+d+'" fill="none" stroke="#4FC3E8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'+dots+nums+lab+'</svg>';
+}
+function drawChartBox(){
+  var e=document.getElementById('chartBox'); if(!e||!DASH)return;
+  ['month','week','day'].forEach(function(m){ var b=document.getElementById('cm-'+m); if(b)b.classList.toggle('on',CHART_MODE===m); });
+  var head=document.getElementById('chartHead');
+  if(CHART_MODE==='month'){ head.textContent=chartHeading(DASH.chartTitle); e.innerHTML=lineChart(DASH.chart); return; }
+  if(!PLAN||!PLAN.tasks){ e.innerHTML='<p class="muted">Loading your plan…</p>'; setTimeout(drawChartBox,800); return; }
+  var pts=CHART_MODE==='day'?dailySeries(21):weeklySeries(12), s=pts.filter(function(p){return p.v!==null;});
+  head.textContent=CHART_MODE==='day'?'The last 3 weeks, day by day':'The last 12 weeks, week by week';
+  var tot=pts.reduce(function(a,p){return {d:a.d+p.done,u:a.u+p.due};},{d:0,u:0});
+  e.innerHTML=(s.length?spanChart(pts):'<p class="muted">No tasks were due in this time.</p>')+
+    '<p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tasks done of tasks due: '+tot.d+' of '+tot.u+'.'+(DASH.purityWeight>0?' Each clean day of Purity adds a little too ('+Math.round(DASH.purityWeight*100)+'% of a task); a slip takes it away.':'')+' The monthly view is your sheet’s own score.</p>';
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec-c · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09b'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1456,7 +1565,7 @@ function renderDashboard(d){
     o+='<h3>Sit up: where effort pays most</h3><div class="card"><table class="t"><tr><th>Task</th><th>Area</th><th class="r">Now</th><th class="r">Gain</th></tr>'+
       d.sitUp.map(function(s){return '<tr><td><span class="id">'+h(s.taskId)+'</span> '+h(s.name)+'</td><td>'+h(s.area)+'</td><td class="r">'+h(s.now)+'</td><td class="r">'+h(num1(s.gain))+'</td></tr>';}).join('')+'</table></div>';
   }
-  o+='<h3>'+h(chartHeading(d.chartTitle))+'</h3><div class="card">'+lineChart(d.chart)+'</div>';
+  o+='<div class="charthead"><h3 id="chartHead">'+h(chartHeading(d.chartTitle))+'</h3><div class="seg mini" role="group" aria-label="Graph by"><button id="cm-month" onclick="setChartMode(\'month\')">Month</button><button id="cm-week" onclick="setChartMode(\'week\')">Week</button><button id="cm-day" onclick="setChartMode(\'day\')">Day</button></div></div><div class="card" id="chartBox">'+lineChart(d.chart)+'</div>';
   o+='<h3>Life areas</h3><div class="card">'+
     d.lifeAreas.map(function(a){ a=areaWords(a); return '<div class="arow"><div class="arow-top"><span class="an">'+h(a.area)+'</span><div class="track"><div class="fill" style="width:'+pctOf(a.rate)+'%"></div></div><span class="ar">'+h(a.rate)+'</span></div>'+
       '<div class="arow-sub"><span>'+h(a.tasks)+(String(a.tasks)==='1'?' task':' tasks')+'</span>'+statusTag(a.status)+'</div></div>';}).join('')+'</div>';
@@ -1471,6 +1580,7 @@ function renderDashboard(d){
      '<p class="muted" style="margin:0">Nothing yet. Use Report → Extra achievement when you do something off-plan.</p>')+'</div>';
   o+='</details>';
   document.getElementById('dBody').innerHTML=o;
+  DASH=d; drawChartBox();
   drawHomeStories();
   renderToday();
 }
