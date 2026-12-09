@@ -582,6 +582,17 @@
     .pfold[open] summary::before{content:"\2212  "}
 
     /* ===== (8 Dec) calmer Home, bell "For you", Report look-back, stories ===== */
+    .herobtn{width:100%;border:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+    .howlink{margin-top:6px;font-size:13px;font-weight:700;color:var(--aqua)}
+    .scorehow{margin-top:4px}.scorehow p{margin:6px 0 0;color:var(--sec);font-size:14.5px;line-height:1.5}
+    .story .sh{position:absolute;right:62px;top:calc(env(safe-area-inset-top,0px) + 22px);z-index:4;width:44px;height:44px;border:none;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;justify-content:center}
+    .story .shsheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:rgba(7,26,38,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:28px 28px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:10px}
+    .story .shsheet b{font-size:18px;margin:0 4px 4px}
+    .story .shsheet button{min-height:56px;border-radius:28px;border:none;font:inherit;font-size:16px;font-weight:800;background:#fff;color:#071A26;display:flex;align-items:center;justify-content:center;gap:10px}
+    .story .shsheet button.ghost{background:rgba(255,255,255,.12);color:#fff}
+    .story .shsheet small{color:#9FBBCB;text-align:center;font-size:13px;margin-top:-4px}
+    .stset{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+    .stset label{font-size:15px;color:var(--text)}.stset input,.stset select{width:auto;min-width:0;max-width:150px;margin:0}
     .homemore{margin-top:14px}
     .homemore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:22px;padding:16px 18px;min-height:56px;box-sizing:border-box}
     .homemore>summary::-webkit-details-marker{display:none}
@@ -705,7 +716,7 @@
       <div id="rProg" class="rprog" aria-live="polite"></div>
       <div class="rdate"><button class="dstep" onclick="stepDay(-1)" aria-label="Day before"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input type="date" id="rDate" aria-label="Day you are reporting for" onchange="loadReportForm()"><button class="dstep" id="dNext" onclick="stepDay(1)" aria-label="Day after"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="small secondary" id="arrBtn" onclick="toggleArrange()">Arrange</button></div>
       <div id="rLook" class="rlook"></div>
-      <label class="psearch rsearch" for="rSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="rSearch" type="search" placeholder="Find a task" autocomplete="off" oninput="reportSearch()" aria-label="Find a task on this day"></label>
+
       <p class="muted" style="font-size:13px;margin:6px 2px 0" id="arrHint"></p>
       <div id="rTasks"><p class="muted">Loading tasks…</p></div>
     </div>
@@ -758,7 +769,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 8 Dec-b</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -816,6 +827,7 @@
   <div id="v-nextyear" class="screen hidden"><div id="nyBody"></div></div>
   <div id="storiesM" class="modal-bg hidden" onclick="if(event.target===this)closeM('storiesM')"><div class="modal">
     <h2>Stories</h2><div id="storiesList"></div>
+    <h3 style="margin-top:22px">Settings</h3><div id="storySet"></div>
     <div class="actions"><button class="secondary" onclick="closeM('storiesM')">Close</button></div>
   </div></div>
   <div id="story" class="story hidden" role="dialog" aria-modal="true" aria-label="Story"></div>
@@ -1092,10 +1104,11 @@ function stDraw(){
     '<div class="bars">'+ST.cards.map(function(_,k){return '<i class="'+(k<=ST.i?'on':'')+'"></i>';}).join('')+'</div>'+
     '<div class="who">'+h(ST.title)+'</div>'+
     '<button class="x" onclick="stClose()" aria-label="Close">'+svgIcon('<path d="M6 6l12 12M18 6L6 18"/>',20,2.6)+'</button>'+
+    (c.noShare?'':'<button class="sh" onclick="stShareMenu()" aria-label="Share">'+svgIcon(SHARE_ICON,20,2.4)+'</button>')+
     '<div class="tapl" onclick="stGo(-1)"></div><div class="tapr" onclick="stGo(1)"></div>'+
     '<div class="card-s" onclick="stGo(1)">'+c.html+'</div>'+(c.acts?'<div class="acts">'+c.acts+'</div>':'');
 }
-function stLoading(title){ stOpen(title,[stCard(0,'<div class="k">'+h(title)+'</div><div class="big name">Getting it ready…</div>')]); }
+function stLoading(title){ stOpen(title,[{noShare:true,bg:0,acts:'',html:'<div class="k">'+h(title)+'</div><div class="big name">Getting it ready…</div>'}]); }
 function stFail(e){ stOpen(ST.title||'Story',[stCard(0,'<div class="k">Not ready</div><div class="big name">That did not open</div><div class="line">'+h(e&&e.message?e.message:(e||'Try again in a moment.'))+'</div>')]); }
 
 function playMonth(ym){
@@ -1121,12 +1134,15 @@ function playYear(y){
     if(!Y||Y.error){ stFail(Y&&Y.error); return; }
     var S=Y.story||{}, T='Your '+Y.year, c=[];
     c.push(stCard(0,'<div class="k">Personal Evaluation</div><div class="big">'+Y.year+'</div>'+(S.purpose?'<div class="line">“'+h(S.purpose)+'”</div>':'<div class="line">Your year, card by card.</div>')+'<div class="small">Tap to begin</div>'));
+    if(Y.cover&&Y.cover.start){ var sp=Y.cover.start.split('-'), sd=new Date(+sp[0],+sp[1]-1,+sp[2]);
+      c.push(stCard(3,'<div class="k">Where it began</div><div class="big name">'+h(sd.toLocaleDateString(undefined,{day:'numeric',month:'long'}))+'</div><div class="line">Your first day of '+Y.year+'. '+(Y.cover.planDays||0)+' days since, '+(Y.cover.reported||0)+' of them reported.</div><div class="small">'+(Y.cover.tasks||0)+' tasks across '+(Y.cover.areas||0)+' life areas.</div>')); }
     var ov=Y.overall||{};
     c.push(stCard(1,'<div class="k">Your year’s score</div><div class="big">'+stPct(ov.score)+'</div><div class="line">'+h(ov.verdict||'')+(Y.lastYear&&Y.lastYear.diff!==null?'. '+(Y.lastYear.diff>=0?'Up ':'Down ')+Math.abs(Y.lastYear.diff)+' points on '+Y.lastYear.year+'.':'.')+'</div>'));
     var ms=(Y.months||[]).filter(function(m){return m.score!==null;});
     if(Y.best&&ms.length>1){ var mx=Math.max.apply(null,ms.map(function(m){return m.score;}))||1;
       c.push(stCard(2,'<div class="k">Your best month</div><div class="big name">'+h(Y.best.name)+'</div><div class="line">'+stPct(Y.best.score)+'</div><div class="strip">'+
         Y.months.map(function(m){ var hgt=m.score===null?4:Math.max(6,Math.round(m.score/mx*100)); return '<span class="'+(Y.best&&m.m===Y.best.m?'best':'')+'"><i style="height:'+hgt+'%"></i>'+h(m.short.charAt(0))+'</span>'; }).join('')+'</div>')); }
+    if(Y.areas&&Y.areas.length>1) c.push(stCard(2,'<div class="k">Every area</div><div class="big name">'+Y.areas.length+' areas</div><div class="tags">'+Y.areas.map(function(a){return '<span>'+h(a.name)+' \u00b7 '+stPct(a.rate)+'</span>';}).join('')+'</div>'));
     if(Y.areas&&Y.areas[0]) c.push(stCard(4,'<div class="k">Your strongest area</div><div class="big name">'+h(Y.areas[0].name)+'</div><div class="line">'+stPct(Y.areas[0].rate)+' across the year.</div>'));
     var top=Y.highlights&&Y.highlights.topTasks&&Y.highlights.topTasks[0];
     if(top) c.push(stCard(2,'<div class="k">Most faithful</div><div class="big name">'+h(top.name||top.id)+'</div><div class="line">Ticked on '+top.days+' days.</div>'));
@@ -1138,10 +1154,11 @@ function playYear(y){
     if(S.type) c.push(stCard(5,'<div class="k">This year, you were…</div><div class="big name">'+h(S.type.name)+'</div><div class="line">'+h(S.type.line)+'</div>'));
     var nx=Y.year+1, acts='';
     if(!S.nextPlanned) acts+='<button onclick="stClose();openNextYear()">Plan '+nx+'</button>';
-    acts+='<button class="ghost" onclick="stShare()">Share</button>';
+    acts+='<button class="ghost" onclick="stShareMenu()">Share</button>';
     if(S.verse) c.push(stCard(4,'<div class="k">A verse for your year</div><div class="verse">“'+h(S.verse.text)+'”</div><div class="small">'+h(S.verse.ref)+' (WEB)</div>',acts));
     ST.share='My '+Y.year+': '+stPct(ov.score)+(Y.best?', best month '+Y.best.name:'')+(S.type?'. This year I was '+S.type.name+'.':'.');
     stOpen(T,c);
+    if(ST_SHARE_NEXT){ ST_SHARE_NEXT=false; stShareMenu(); }
   }).getYearStory(y);
 }
 function stShare(){
@@ -1158,6 +1175,7 @@ function openStoriesList(){
   o+='<button class="secondary full" style="margin-top:10px" onclick="closeM(\'storiesM\');playYear('+(y-1)+')">Your '+(y-1)+' story</button>';
   document.getElementById('storiesList').innerHTML=o;
   document.getElementById('storiesM').classList.remove('hidden');
+  drawStorySettings();
 }
 
 /* ---------- Report: step through days, look back, find a task ---------- */
@@ -1200,9 +1218,103 @@ function nyCarryAll(){
   NY.areas.forEach(function(a){ if(a.goal&&a.goal.act==='drop')a.goal.act='keep'; a.tasks.forEach(function(t){ if(!t.ended)t.act='keep'; }); });
   NY.step=NY.areas.length; nyDraw(); window.scrollTo(0,0);
 }
+/* ---------- (9 Dec) Home: the score card opens how it was worked out ---------- */
+function openScoreDetail(){
+  var d=document.querySelector('.homemore'); if(d){ d.open=true; try{ store('pe_homeMore','1'); }catch(e){} }
+  var t=document.getElementById('scoreHow'); if(t)setTimeout(function(){ t.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+}
+/** Your sheet writes "last logged 6 December · not in the headline" for a clean task. In plain words: */
+function areaWords(a){
+  var st=String(a.status||''), m=st.match(/last logged ([^·]+?)\s*(·|$)/i);
+  if(m){ a=Object.assign({},a); a.status='Last slip: '+m[1].trim()+(/not in the headline/i.test(st)?' · kept out of your score':''); }
+  return a;
+}
+
+/* ---------- (9 Dec) Share a story: a picture for WhatsApp status, or the whole story as a PDF ---------- */
+var SHARE_ICON='<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>';
+var ST_PAL=[['#061521',[['#1D6FA3',.25,.3],['#0E8A8F',.75,.7]]],['#061521',[['#4FC3E8',.7,.25],['#1A4FA0',.25,.75]]],['#04161C',[['#0FA39A',.3,.7],['#2D7FC1',.75,.3]]],
+            ['#071A26',[['#F2B84B',.7,.7],['#1C6C9E',.25,.25]]],['#070A1E',[['#5B5FD6',.3,.3],['#2BB3D6',.7,.75]]],['#140703',[['#FF8A3D',.5,.25],['#C2410C',.3,.8]]]];
+function stParts(c){
+  var d=document.createElement('div'); d.innerHTML=c.html;
+  var q=function(s){ var e=d.querySelector(s); return e?e.textContent.trim():''; };
+  return { bg:c.bg, k:q('.k'), big:q('.big')||'', verse:q('.verse'), line:q('.line'), small:q('.small'),
+    tags:[].map.call(d.querySelectorAll('.tags span'),function(e){return e.textContent;}),
+    strip:[].map.call(d.querySelectorAll('.strip span'),function(e){ var i=e.querySelector('i'); return {h:parseFloat(i.style.height)||4,l:e.textContent,best:e.classList.contains('best')}; }) };
+}
+function stWrap(ctx,text,maxW){ var words=String(text).split(/\s+/), lines=[], cur=''; words.forEach(function(w){ var t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur)lines.push(cur); return lines; }
+function stDrawCanvas(c){
+  var W=1080,H=1920,cv=document.createElement('canvas'); cv.width=W; cv.height=H; var x=cv.getContext('2d'), P=stParts(c), pal=ST_PAL[P.bg]||ST_PAL[0];
+  x.fillStyle=pal[0]; x.fillRect(0,0,W,H);
+  pal[1].forEach(function(b){ var g=x.createRadialGradient(b[1]*W,b[2]*H,0,b[1]*W,b[2]*H,W*0.85); g.addColorStop(0,b[0]); g.addColorStop(1,'rgba(0,0,0,0)'); x.globalAlpha=.85; x.fillStyle=g; x.fillRect(0,0,W,H); });
+  x.globalAlpha=1; var F='"Plus Jakarta Sans",-apple-system,system-ui,sans-serif', L=90, MW=W-2*L, y=620;
+  x.fillStyle='rgba(255,255,255,.85)'; x.font='700 40px '+F; x.fillText((ST.title||'').toUpperCase(),L,170);
+  if(P.k){ x.font='700 46px '+F; x.fillStyle='rgba(255,255,255,.88)'; x.fillText(P.k,L,y); y+=40; }
+  var main=P.verse||P.big, size=P.verse?72:(main.length>14?120:180);
+  x.font='800 '+size+'px '+F; var ls=stWrap(x,main,MW); while(ls.length>4&&size>60){ size-=10; x.font='800 '+size+'px '+F; ls=stWrap(x,main,MW); }
+  x.fillStyle='#fff'; ls.forEach(function(l){ y+=size*1.05; x.fillText(l,L,y); }); y+=30;
+  if(P.line){ x.font='500 50px '+F; x.fillStyle='rgba(255,255,255,.92)'; stWrap(x,P.line,MW).forEach(function(l){ y+=66; x.fillText(l,L,y); }); y+=20; }
+  if(P.small){ x.font='500 42px '+F; x.fillStyle='rgba(255,255,255,.78)'; stWrap(x,P.small,MW).forEach(function(l){ y+=58; x.fillText(l,L,y); }); }
+  if(P.strip.length){ var bw=MW/P.strip.length, top=y+60, bh=300; P.strip.forEach(function(s,i){ var hh=bh*s.h/100; x.fillStyle=s.best?'#F2C14E':'rgba(255,255,255,.35)'; x.fillRect(L+i*bw+6,top+bh-hh,bw-12,hh); x.fillStyle='rgba(255,255,255,.8)'; x.font=(s.best?'800 ':'600 ')+'34px '+F; x.textAlign='center'; x.fillText(s.l,L+i*bw+bw/2,top+bh+48); x.textAlign='left'; }); }
+  if(P.tags.length){ var tx=L, ty=y+100; x.font='700 40px '+F; P.tags.forEach(function(t){ var w=x.measureText(t).width+56; if(tx+w>W-L){ tx=L; ty+=92; } x.fillStyle='rgba(255,255,255,.16)'; x.beginPath(); if(x.roundRect)x.roundRect(tx,ty-52,w,74,37); else x.rect(tx,ty-52,w,74); x.fill(); x.fillStyle='#fff'; x.fillText(t,tx+28,ty); tx+=w+16; }); }
+  x.fillStyle='rgba(255,255,255,.7)'; x.font='700 36px '+F; x.fillText('Personal Evaluation',L,H-120);
+  return cv;
+}
+function stBlob(cv,type,q){ return new Promise(function(res){ cv.toBlob(function(b){ res(b); },type||'image/png',q); }); }
+function stShareFile(file,label){
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ return navigator.share({files:[file],title:label}).catch(function(){}); }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ alert('Saved as '+file.name+'. This window cannot share it directly; open the app from your Home Screen to share.'); },300);
+}
+function stShareMenu(){
+  var el=document.getElementById('story'), old=el.querySelector('.shsheet'); if(old){ old.remove(); return; }
+  var d=document.createElement('div'); d.className='shsheet'; d.onclick=function(e){ e.stopPropagation(); };
+  d.innerHTML='<b>Share</b><button onclick="stShareCard()">'+svgIcon('<rect x="6" y="2" width="12" height="20" rx="3"/>',20,2.2)+'This card as a picture</button><small>Good for your WhatsApp status</small>'+
+    '<button id="stPdfBtn" onclick="stSharePdf()">'+svgIcon('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>',20,2.2)+'The whole story as a PDF</button>'+
+    '<button class="ghost" onclick="this.parentNode.remove()">Cancel</button>';
+  el.appendChild(d);
+}
+function stName(ext){ return (ST.title||'My story').replace(/[^A-Za-z0-9 ]/g,'').trim()+(ext||''); }
+function stShareCard(){
+  var c=ST.cards[ST.i]; if(!c)return; var cv=stDrawCanvas(c);
+  stBlob(cv,'image/png').then(function(b){ stShareFile(new File([b],stName(' '+(ST.i+1)+'.png'),{type:'image/png'}),ST.title); });
+}
+var JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function stLoadPdf(){ return new Promise(function(res,rej){ if(window.jspdf)return res(window.jspdf); var s=document.createElement('script'); s.src=JSPDF_URL; s.onload=function(){ res(window.jspdf); }; s.onerror=function(){ rej(new Error('Could not load the PDF maker. Check your internet.')); }; document.head.appendChild(s); }); }
+function stSharePdf(){
+  var bt=document.getElementById('stPdfBtn'); if(bt)bt.textContent='Making the PDF…';
+  stLoadPdf().then(function(J){
+    var doc=new J.jsPDF({orientation:'portrait',unit:'px',format:[1080,1920],hotfixes:['px_scaling']});
+    ST.cards.forEach(function(c,i){ if(i)doc.addPage([1080,1920],'portrait'); doc.addImage(stDrawCanvas(c).toDataURL('image/jpeg',.9),'JPEG',0,0,1080,1920); });
+    var b=doc.output('blob'); stShareFile(new File([b],stName('.pdf'),{type:'application/pdf'}),ST.title);
+    var x=document.querySelector('#story .shsheet'); if(x)x.remove();
+  }).catch(function(e){ alert(e.message); });
+}
+/** My year's Share button: opens that year's story with the Share choices ready. */
+var ST_SHARE_NEXT=false;
+function myShare(){ var d=MY.data, y=d&&d.kind!=='all'&&d.year?Number(d.year):new Date().getFullYear(); ST_SHARE_NEXT=true; playYear(y); }
+
+/* ---------- (9 Dec) Stories settings: you choose when and how long ---------- */
+function drawStorySettings(){
+  var e=document.getElementById('storySet'); if(!e)return;
+  e.innerHTML='<p class="muted" style="margin:0">Loading…</p>';
+  google.script.run.withFailureHandler(function(x){ e.innerHTML='<p class="muted">'+h(x&&x.message?x.message:'Could not load.')+'</p>'; }).withSuccessHandler(function(o){
+    if(!o)return; var mm=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p=String(o.yearFrom||'12-20').split('-');
+    e.innerHTML='<div class="stset"><label for="ssDay">Year story arrives</label><span style="display:flex;gap:6px"><select id="ssDay" aria-label="Day">'+Array.from({length:31},function(_,i){return '<option'+(i+1===+p[1]?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select id="ssMon" aria-label="Month">'+mm.map(function(m,i){return '<option value="'+(i+1)+'"'+(i+1===+p[0]?' selected':'')+'>'+m+'</option>';}).join('')+'</select></span></div>'+
+      '<div class="stset"><label for="ssDays">Days a story stays on Home</label><input id="ssDays" type="number" inputmode="numeric" min="1" max="31" value="'+(o.days||7)+'" style="width:80px"></div>'+
+      '<div class="stset"><label for="ssMonth">Monthly story</label><select id="ssMonth"><option value="on"'+(o.monthly!=='off'?' selected':'')+'>On</option><option value="off"'+(o.monthly==='off'?' selected':'')+'>Off</option></select></div>'+
+      '<button class="secondary full" style="margin-top:14px" onclick="saveStorySettings(this)">Save story settings</button>';
+  }).getStorySettings();
+}
+function saveStorySettings(btn){
+  var o={yearFrom:('0'+document.getElementById('ssMon').value).slice(-2)+'-'+('0'+document.getElementById('ssDay').value).slice(-2),
+         days:Number(document.getElementById('ssDays').value)||7, monthly:document.getElementById('ssMonth').value};
+  btn.disabled=true; btn.textContent='Saving…';
+  google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save story settings'; alert(e&&e.message?e.message:e); })
+    .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save story settings'; },1500); if(l)setStories(l); }).setStorySettings(o);
+}
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 8 Dec-b · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-11-29-d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1329,15 +1441,15 @@ function renderDashboard(d){
   renderBell(d.problems);
   var o='';
   var hp=(typeof d.headlinePct==='number')?Math.max(0,Math.min(100,d.headlinePct)):pctOf(d.headline);
-  o+='<div class="card hero">'+ring(d.headline,hp)+'<div class="txt"><div class="lbl">Your score</div><div class="big">'+h(d.verdict)+'</div>'+
-     '<div class="sub">'+h(d.direction)+'</div></div></div>';
+  o+='<button class="card hero herobtn" onclick="openScoreDetail()" aria-label="Your score: see how it was worked out">'+ring(d.headline,hp)+'<div class="txt"><div class="lbl">Your score</div><div class="big">'+h(d.verdict)+'</div>'+
+     '<div class="sub">'+h(d.direction)+'</div><div class="howlink">How it\u2019s worked out \u203a</div></div></button>';
   o+='<div id="dStories"></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
-  o+='<div id="dToday"></div>';
   o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
   // (8 Dec) a calmer Home: the rest is one tap away, nothing removed
   var homeOpen=store('pe_homeMore')==='1';
   o+='<details class="homemore"'+(homeOpen?' open':'')+' ontoggle="store(\'pe_homeMore\',this.open?\'1\':\'0\')"><summary><span>More figures</span><small>Week, chart, areas, Purity</small>'+svgIcon('<path d="M5 9l7 7 7-7"/>',18,2.6)+'</summary>';
+  o+='<div class="card scorehow" id="scoreHow"><b>How your score is worked out</b><p>Your sheet\u2019s DASHBOARD works it out for '+h(d.title||'the period chosen above')+', from the tasks that were due: '+h(String(d.done))+' done and '+h(String(d.missed))+' missed. Change the year, area or period above to see another part of your year. The chart and the areas below show where it came from.</p></div>';
   o+='<div class="grid2" style="margin-top:4px">'+stat('Off-day',d.offDay)+stat('Problems',d.problems.length)+'</div>';
   o+='<h3>This is your week</h3><div class="card" style="font-size:15px;line-height:1.55">'+h(d.weakestNote)+'</div>';
   if(d.sitUp.length){
@@ -1346,7 +1458,7 @@ function renderDashboard(d){
   }
   o+='<h3>'+h(chartHeading(d.chartTitle))+'</h3><div class="card">'+lineChart(d.chart)+'</div>';
   o+='<h3>Life areas</h3><div class="card">'+
-    d.lifeAreas.map(function(a){return '<div class="arow"><div class="arow-top"><span class="an">'+h(a.area)+'</span><div class="track"><div class="fill" style="width:'+pctOf(a.rate)+'%"></div></div><span class="ar">'+h(a.rate)+'</span></div>'+
+    d.lifeAreas.map(function(a){ a=areaWords(a); return '<div class="arow"><div class="arow-top"><span class="an">'+h(a.area)+'</span><div class="track"><div class="fill" style="width:'+pctOf(a.rate)+'%"></div></div><span class="ar">'+h(a.rate)+'</span></div>'+
       '<div class="arow-sub"><span>'+h(a.tasks)+(String(a.tasks)==='1'?' task':' tasks')+'</span>'+statusTag(a.status)+'</div></div>';}).join('')+'</div>';
   o+='<h3>Falling: things you were doing and have stopped</h3><div class="card"><p class="muted" style="margin:0 0 6px">'+h(d.fallingNote)+'</p>'+
     (d.falling.length?'<table class="t"><tr><th>Task</th><th class="r">All time</th><th class="r">Last 4 wks</th><th class="r">Drop</th></tr>'+
@@ -2381,7 +2493,7 @@ function drawMyStory(){
   var label=(d.kind==='all'?'All my years':'My '+d.year)+' · '+(i+1)+' of '+n;
   var bars='<div class="bars7" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+MY.pages.map(function(x,j){return '<span'+(j<=i?' class="on"':'')+'></span>';}).join('')+'</div>';
   document.getElementById('myBody').innerHTML='<div class="story-top"><button class="back" onclick="drawMyChooser()" aria-label="Close My year">'+svgIcon('<path d="M6 6l12 12M18 6L6 18"/>',20,2.4)+'</button>'+
-    '<span class="lbl">'+h(label)+'</span><button class="secondary" onclick="myPrint()" aria-label="Print" title="Print" style="min-width:48px;padding:0 12px">'+svgIcon(PRINT_ICON,18,2)+'</button></div>'+bars+
+    '<span class="lbl">'+h(label)+'</span><button class="secondary" onclick="myShare()" aria-label="Share" title="Share" style="min-width:48px;padding:0 12px">'+svgIcon(SHARE_ICON,18,2)+'</button></div>'+bars+
     '<div class="story" id="myStory">'+p.phone+'</div>'+
     '<div class="story-nav"><button class="secondary" onclick="myGo(-1)"'+(i?'':' disabled')+'>Back</button><button onclick="myGo(1)">'+(i<n-1?'Next':'Done')+'</button></div>';
   window.scrollTo(0,0);
