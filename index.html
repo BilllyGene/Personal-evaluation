@@ -596,6 +596,20 @@
     .charthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 4px 10px}
     .charthead h3{margin:0}
     .seg.mini{flex:0 0 auto;width:auto;margin:0;padding:3px}.seg.mini button{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:13px}
+    .faithcard{width:100%;border:none;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block;padding:18px 18px 16px}
+    .fhead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}.fhead svg{color:var(--aqua)}
+    .flab{color:var(--muted);font-size:13px;margin-top:6px}
+    .fbig{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+    .fbar{display:block;height:8px;background:var(--bar);border-radius:4px;overflow:hidden;margin-top:10px}.fbar>i{display:block;height:100%;background:var(--aqua);border-radius:4px}.fbar>i.g{background:#5FD08A}
+    .fbar.sm{height:6px;margin-top:6px}
+    .fyear{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.fyear span{font-size:15px;color:var(--sec)}.fyear b{font-size:24px;font-weight:800}
+    .fpick{display:flex;gap:10px;margin-bottom:12px}.fpick select{flex:1;margin:0}
+    .fmain{padding:18px}
+    .fareas button{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;width:100%;background:transparent;border:none;color:var(--text);font:inherit;font-size:14.5px;padding:8px 2px;min-height:40px;text-align:left;cursor:pointer}
+    .fareas button .fbar{margin:0}.fareas b{text-align:right}
+    .flife .fl1{padding:10px 0;border-bottom:1px solid var(--line)}.flife .fl1:last-child{border-bottom:none}
+    .fr{display:flex;justify-content:space-between;gap:10px;font-size:14px}.fr small{color:var(--muted)}.fr span{color:var(--sec)}
+    .fguide{margin-top:18px}.fguide summary{cursor:pointer;font-weight:800;color:var(--aqua);min-height:40px;display:flex;align-items:center}.fguide p{color:var(--sec);font-size:14.5px;line-height:1.55;margin:10px 0 0}
     .story .sumcard{width:100%}
     .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin-top:18px}
     .sumgrid div span{display:block;font-size:14px;font-weight:700;opacity:.82}
@@ -770,6 +784,7 @@
       <button onclick="openMyYear('more')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/></svg></span><span class="tx">My year<small>Your year, broken down</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="openStoriesList()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v18"/></svg></span><span class="tx">Stories<small>Your months and your year, card by card</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="openNextYear()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg></span><span class="tx">Plan next year<small>Carry over, change or drop this year’s goals and tasks</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button onclick="openSettings()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Settings</button>
       <button onclick="showView('guide')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2V5z"/><path d="M4 20a2 2 0 002 2h13v-4"/><path d="M9 8h6"/></svg></span><span class="tx">Guide<small>How the app works</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="shareTemplate(false)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="tx">Share the app<small>A blank copy for someone else, without your data</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div id="shareBox" class="card hidden"></div>
@@ -778,7 +793,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec-c</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec-d</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -831,13 +846,18 @@
 
   <!-- MY YEAR -->
   <div id="v-myyear" class="screen hidden"><div id="myBody"></div></div>
+  <div id="v-faith" class="screen hidden"><div id="faithBody"></div></div>
 
   <!-- PLAN NEXT YEAR -->
   <div id="v-nextyear" class="screen hidden"><div id="nyBody"></div></div>
   <div id="storiesM" class="modal-bg hidden" onclick="if(event.target===this)closeM('storiesM')"><div class="modal">
     <h2>Stories</h2><div id="storiesList"></div>
-    <h3 style="margin-top:22px">Settings</h3><div id="storySet"></div>
+    <p class="muted" style="margin-top:18px;font-size:13.5px">Story settings are in More \u2192 Settings.</p>
     <div class="actions"><button class="secondary" onclick="closeM('storiesM')">Close</button></div>
+  </div></div>
+  <div id="setM" class="modal-bg hidden" onclick="if(event.target===this)closeM('setM')"><div class="modal">
+    <h2>Settings</h2><div id="storySet"></div>
+    <div class="actions"><button class="secondary" onclick="closeM('setM')">Close</button></div>
   </div></div>
   <div id="story" class="story hidden" role="dialog" aria-modal="true" aria-label="Story"></div>
   <div id="allDone" class="alldone hidden" aria-live="polite"><span>🔥</span><b>All done for today</b></div>
@@ -891,7 +911,10 @@
     <div class="lab">Task</div><input id="tName" placeholder="e.g. Call this week's first-timers">
     <div class="lab">How often</div><select id="tPattern" onchange="patternChanged()"></select>
     <div id="tDaysWrap" class="hidden"><div class="lab">Which days</div><div class="days" id="tDays"></div></div>
-    <div class="lab">Kind</div>
+    <div class="lab">What kind of task</div>
+    <select id="tKind"><option>Learning</option><option>Every day counts</option><option>Builds slowly</option></select>
+    <div class="muted" style="font-size:12.5px;margin:-4px 0 8px">Learning: counts in Faithful now and the year. Every day counts: a run one miss breaks (like Purity). Builds slowly: judged by the month (like workouts).</div>
+    <div class="lab">How you tick it</div>
     <select id="tMode" onchange="patternChanged()"><option value="">Normal: tick when done</option><option value="Clean">Clean: tick only when it goes wrong</option></select>
     <div class="lab">Priority (1 = must be done that day)</div><select id="tPriority"></select>
     <div id="tTimeWrap"><div class="lab">Time it takes on a day (estimate)</div><div id="tTime"></div></div>
@@ -914,7 +937,7 @@ var BOOT=null, PLAN=null, VIEW='dashboard', KIND='Daily Progress', EDIT_GOAL=nul
 // are answered on the phone. Only saving, or changing a dashboard filter,
 // goes back to the sheet.
 var FILED={}, DASHCACHE={}, PROBLEMS=[];
-var VIEWS=[['dashboard','Home'],['report','Report'],['plan','Plan'],['more','More'],['guide','Guide'],['myyear','My year'],['nextyear','Plan next year']];
+var VIEWS=[['dashboard','Home'],['report','Report'],['plan','Plan'],['more','More'],['guide','Guide'],['myyear','My year'],['nextyear','Plan next year'],['faith','Faithfulness']];
 // The floating bar. Guide lives under More, so More stays lit while you read it.
 var NAV=[['dashboard','Home','<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'],
   ['report','Report','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'],
@@ -1197,7 +1220,6 @@ function openStoriesList(){
   o+='<button class="secondary full" style="margin-top:10px" onclick="closeM(\'storiesM\');playYear('+(y-1)+')">Your '+(y-1)+' story</button>';
   document.getElementById('storiesList').innerHTML=o;
   document.getElementById('storiesM').classList.remove('hidden');
-  drawStorySettings();
 }
 
 /* ---------- Report: step through days, look back, find a task ---------- */
@@ -1342,6 +1364,8 @@ function drawStorySettings(){
     e.innerHTML='<div class="stset"><label for="ssDay">Year story arrives</label><span style="display:flex;gap:6px"><select id="ssDay" aria-label="Day">'+Array.from({length:31},function(_,i){return '<option'+(i+1===+p[1]?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select id="ssMon" aria-label="Month">'+mm.map(function(m,i){return '<option value="'+(i+1)+'"'+(i+1===+p[0]?' selected':'')+'>'+m+'</option>';}).join('')+'</select></span></div>'+
       '<div class="stset"><label for="ssDays">Days a story stays on Home</label><input id="ssDays" type="number" inputmode="numeric" min="1" max="31" value="'+(o.days||7)+'" style="width:80px"></div>'+
       (o.purityWeight!=null?'<div class="stset"><label for="ssPw">Purity in your score<small style="display:block;font-weight:500;color:var(--muted)">Share of one life area. 0% = left out</small></label><select id="ssPw">'+[0,10,15,20,25,30,40,50,75,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.purityWeight*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
+      (o.faithMonths!=null?'<div class="stset"><label for="ssFm">Faithful now looks back<small style="display:block;font-weight:500;color:var(--muted)">Months, 3 to 12</small></label><select id="ssFm">'+[3,6,9,12].map(function(v){return '<option'+(v===o.faithMonths?' selected':'')+'>'+v+'</option>';}).join('')+'</select></div>':'')+
+      (o.slowKeep!=null?'<div class="stset"><label for="ssSk">A slow-building month is kept at<small style="display:block;font-weight:500;color:var(--muted)">Share of what you planned that month</small></label><select id="ssSk">'+[50,60,70,75,80,90,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.slowKeep*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
       '<div class="stset"><label for="ssMonth">Monthly story</label><select id="ssMonth"><option value="on"'+(o.monthly!=='off'?' selected':'')+'>On</option><option value="off"'+(o.monthly==='off'?' selected':'')+'>Off</option></select></div>'+
       '<button class="secondary full" style="margin-top:14px" onclick="saveStorySettings(this)">Save settings</button>';
   }).getStorySettings();
@@ -1350,9 +1374,11 @@ function saveStorySettings(btn){
   var o={yearFrom:('0'+document.getElementById('ssMon').value).slice(-2)+'-'+('0'+document.getElementById('ssDay').value).slice(-2),
          days:Number(document.getElementById('ssDays').value)||7, monthly:document.getElementById('ssMonth').value};
   var pw=document.getElementById('ssPw'); if(pw)o.purityWeight=Number(pw.value);
+  var fm=document.getElementById('ssFm'); if(fm)o.faithMonths=Number(fm.value);
+  var sk=document.getElementById('ssSk'); if(sk)o.slowKeep=Number(sk.value);
   btn.disabled=true; btn.textContent='Saving…';
   google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save settings'; alert(e&&e.message?e.message:e); })
-    .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save settings'; },1500); if(l)setStories(l); }).setStorySettings(o);
+    .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save settings'; },1500); if(l)setStories(l); loadFaith(); }).setStorySettings(o);
 }
 var DASH=null;
 /* ===================================================================
@@ -1405,7 +1431,7 @@ function spanChart(pts){
   lab+='</g>';
   var vals=pts.map(function(p,i){return {v:p.v,i:i};}).filter(function(o){return o.v!==null;}), mark={};
   if(vals.length){ var hi=vals.reduce(function(a,b){return b.v>=a.v?b:a;}), lo=vals.reduce(function(a,b){return b.v<a.v?b:a;}); mark[hi.i]=1; mark[lo.i]=1; mark[vals[vals.length-1].i]=1; }
-  var dots='<g>'+pts.map(function(p,i){ if(p.v===null)return ''; return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="'+(mark[i]?4:2.6)+'" fill="#4FC3E8" stroke="#0E2836" stroke-width="'+(mark[i]?2:0)+'"><title>'+h(p.tip)+': '+p.done+' of '+p.due+' ('+p.v+'%)</title></circle>'; }).join('')+'</g>';
+  var dots='<g>'+pts.map(function(p,i){ if(p.v===null)return ''; return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="'+(mark[i]?4:2.6)+'" fill="#4FC3E8" stroke="#0E2836" stroke-width="'+(mark[i]?2:0)+'"><title>'+h(p.tip)+': '+(p.done!=null?p.done+' of '+p.due+' ':'')+'('+p.v+'%)</title></circle>'; }).join('')+'</g>';
   var nums='<g font-size="11" font-weight="800" fill="#E6F3FA" text-anchor="middle" stroke="#0E2836" stroke-width="3" paint-order="stroke">'+Object.keys(mark).map(function(k){ var p=pts[k]; return '<text x="'+Math.min(W-R-8,Math.max(L+8,x(+k))).toFixed(1)+'" y="'+(y(p.v)-9).toFixed(1)+'">'+Math.round(p.v)+'%</text>'; }).join('')+'</g>';
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line chart of tasks done of tasks due">'+g+'<path d="'+d+'" fill="none" stroke="#4FC3E8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'+dots+nums+lab+'</svg>';
 }
@@ -1421,9 +1447,82 @@ function drawChartBox(){
   e.innerHTML=(s.length?spanChart(pts):'<p class="muted">No tasks were due in this time.</p>')+
     '<p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tasks done of tasks due: '+tot.d+' of '+tot.u+'.'+(DASH.purityWeight>0?' Each clean day of Purity adds a little too ('+Math.round(DASH.purityWeight*100)+'% of a task); a slip takes it away.':'')+' The monthly view is your sheet’s own score.</p>';
 }
+/* ===================================================================
+ * (9 Dec) FAITHFULNESS: the big number on Home, and its own screen.
+ * Faithful now = the last 12 months (a setting). Year = one calendar year.
+ * Worked out by your sheet's engine (getFaithfulness in Year.gs).
+ * =================================================================== */
+var FAITH=store('pe_faith')||null, FV={mode:'now',year:null,area:'ALL'};
+function loadFaith(cb){
+  google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(d){ if(!d)return; FAITH=d; store('pe_faith',d); drawFaithCard(); if(VIEW==='faith')drawFaith(); if(cb)cb(); }).getFaithfulness();
+}
+function fpct(x){ return x===null||x===undefined?'–':(Math.round(x*10)/10).toFixed(1)+'%'; }
+function faithCardHtml(){
+  var f=FAITH, now=f&&f.now?f.now.score:null, y=f&&f.years&&f.years[0]?f.years[0]:null;
+  return '<button class="card faithcard" onclick="openFaith()" aria-label="Faithfulness: open the breakdown">'+
+    '<div class="fhead"><span>Faithfulness</span>'+svgIcon('<path d="M9 5l7 7-7 7"/>',18,2.4)+'</div>'+
+    '<div class="flab">Faithful now · last '+(f&&f.now?f.now.monthsBack:12)+' months</div>'+
+    '<div class="fbig">'+(f?fpct(now):'…')+'</div>'+
+    '<div class="fbar"><i style="width:'+Math.max(0,Math.min(100,now||0))+'%"></i></div>'+
+    '<div class="fyear"><span>This year'+(y?', '+y.year:'')+'</span><b>'+(y?fpct(y.score):'…')+'</b></div></button>';
+}
+function drawFaithCard(){ var e=document.getElementById('dFaith'); if(e)e.innerHTML=faithCardHtml(); }
+function openFaith(){ FV.year=FV.year||(FAITH&&FAITH.years&&FAITH.years[0]?FAITH.years[0].year:null); showView('faith'); drawFaith(); loadFaith(); }
+function setFV(k,v){ FV[k]=v; drawFaith(); }
+function drawFaith(){
+  var el=document.getElementById('faithBody'); if(!el)return;
+  var f=FAITH, head='<div class="headrow"><button class="back" onclick="showView(\'dashboard\')" aria-label="Back">'+svgIcon('<path d="M15 5l-7 7 7 7"/>',20,2.4)+'</button><h1>Faithfulness</h1></div>';
+  if(!f){ el.innerHTML=head+'<p class="muted">Working it out from your sheet…</p>'; return; }
+  var yrs=f.years||[]; if(!FV.year&&yrs[0])FV.year=yrs[0].year;
+  var src=FV.mode==='now'?f.now:(yrs.filter(function(y){return y.year===FV.year;})[0]||yrs[0]||{areas:[],months:[]});
+  var areas=(f.areaNames||[]), sel=FV.area, A=(src.areas||[]).filter(function(a){return a.id===sel;})[0];
+  var o=head+'<div class="seg" role="group" aria-label="Show"><button class="'+(FV.mode==='now'?'on':'')+'" onclick="setFV(\'mode\',\'now\')">Faithful now</button><button class="'+(FV.mode==='year'?'on':'')+'" onclick="setFV(\'mode\',\'year\')">Year</button></div>';
+  o+='<div class="fpick">';
+  if(FV.mode==='year') o+='<select aria-label="Year" onchange="setFV(\'year\',+this.value)">'+yrs.map(function(y){return '<option value="'+y.year+'"'+(y.year===FV.year?' selected':'')+'>'+y.year+'</option>';}).join('')+'</select>';
+  o+='<select aria-label="Area" onchange="setFV(\'area\',this.value)"><option value="ALL">All areas</option>'+areas.map(function(a){return '<option value="'+h(a.id)+'"'+(a.id===sel?' selected':'')+'>'+h(a.name)+'</option>';}).join('')+'</select></div>';
+  var big=sel==='ALL'?src.score:(A?A.rate:null);
+  var when=FV.mode==='now'?'Last '+f.now.monthsBack+' months'+(f.now.from?' · since '+h(f.now.from):''):(FV.year===f.year?'This year so far':'The year '+FV.year);
+  o+='<div class="card fmain"><div class="flab">'+(sel==='ALL'?'All areas':h((areas.filter(function(a){return a.id===sel;})[0]||{}).name))+' · '+when+'</div>'+
+     '<div class="fbig">'+fpct(big)+'</div><div class="fbar"><i style="width:'+Math.max(0,Math.min(100,big||0))+'%"></i></div>'+
+     (A?'<div class="muted" style="font-size:13px;margin-top:8px">'+A.tasks+(A.tasks===1?' task':' tasks')+' · '+Math.round(A.done)+' done of '+Math.round(A.due)+' due</div>':'')+'</div>';
+  // the graph: month by month
+  var pts=(src.months||[]).map(function(m){ var v=sel==='ALL'?m.score:(m.areas?m.areas[sel]:null); return {label:m.label,tip:m.label+' '+m.y,v:v===undefined?null:v,done:null,due:null}; });
+  if(pts.filter(function(p){return p.v!==null;}).length) o+='<h3>Month by month</h3><div class="card">'+spanChart(pts)+'</div>';
+  // the areas
+  if(sel==='ALL'&&src.areas&&src.areas.length){
+    o+='<h3>Your areas</h3><div class="card fareas">'+src.areas.slice().sort(function(a,b){return b.rate-a.rate;}).map(function(a){
+      return '<button onclick="setFV(\'area\',\''+h(a.id)+'\')"><span>'+h(a.name)+'</span><i class="fbar sm"><i style="width:'+Math.min(100,a.rate)+'%"'+(a.id==='PU'?' class="g"':'')+'></i></i><b>'+fpct(a.rate)+'</b></button>';
+    }).join('')+'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">Each area counts the same. Purity counts '+Math.round((f.purityWeight||0)*100)+'% of an area. Tap an area to see it alone.</p></div>';
+  }
+  // lifelong
+  var life=(f.lifelong||[]).filter(function(l){return sel==='ALL'||l.area===sel;});
+  if(life.length){
+    o+='<h3>Lifelong · never resets</h3><div class="card flife">'+life.map(function(l){
+      var u=l.unit==='days'?'days':'months', pct=l.record?Math.min(100,Math.round(l.run/l.record*100)):0;
+      return '<div class="fl1"><div class="fr"><b>'+h(l.name)+'</b><small>'+h(l.kind)+'</small></div>'+
+        '<div class="fr"><span>Run '+l.run+' '+(l.run===1?u.slice(0,-1):u)+' · record '+l.record+'</span><span>'+Math.round(l.total)+(l.unit==='days'?' clean days':' done')+' in all</span></div>'+
+        '<i class="fbar sm"><i class="g" style="width:'+pct+'%"></i></i>'+
+        (l.record&&l.run<l.record?'<small class="muted">'+(l.record-l.run+1)+' '+u+' to pass your record</small>':(l.record?'<small class="muted">You are at your record. Every '+(l.unit==='days'?'day':'month')+' now raises it.</small>':''))+'</div>';
+    }).join('')+'</div>';
+  }
+  o+=faithGuide();
+  el.innerHTML=o;
+}
+function faithGuide(){
+  var f=FAITH||{}, n=f.now?f.now.monthsBack:12, k=Math.round((f.slowKeep||0.8)*100), w=Math.round((f.purityWeight||0.15)*100);
+  return '<details class="card fguide"><summary>How these numbers are worked out</summary>'+
+    '<p><b>Faithful now</b> looks at the last '+n+' months. For each task: how many times you did it, out of how many times it was due. Each area is the average of its tasks, and the big number is the average of your areas, each counting the same. Every day, the oldest day drops off and today comes in, so a good week lifts it and a bad week lowers it.</p>'+
+    '<p><b>Year</b> is the same rule for one calendar year: your report card. This year\u2019s card is still being written; past years stay as they were.</p>'+
+    '<p><b>Why they can match:</b> when all your records fall inside the last '+n+' months and the same year, both cover the same days, so they show the same number. They part ways once a new year starts.</p>'+
+    '<p><b>Purity</b> counts each clean day as done and a slip as missed. In the big number it counts '+w+'% of an area, so it helps, but your other tasks still decide.</p>'+
+    '<p><b>Lifelong tasks</b> never reset. <i>Every day counts</i> (like Purity): one slip ends the run, the record and the total stay. <i>Builds slowly</i> (like workouts and skills): judged by the month; a month is kept when you did at least '+k+'% of what was planned.</p>'+
+    '<p><b>Change the settings</b> in More \u2192 Settings, or on your sheet: CALC rows 41 to 43. The kind of each task is in Plan (open the task) or YEAR_PLAN column V.</p></details>';
+}
+/* ---- Settings: one place for every setting ---- */
+function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec-c · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09b'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec-d · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09c'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1487,7 +1586,7 @@ function periodChanged(){showPeriodPickers();loadDashboard();}
 
 /* ---------- navigation ---------- */
 function renderMenu(){
-  var cur=(VIEW==='guide'||VIEW==='myyear'||VIEW==='nextyear')?'more':VIEW;   // these live under More
+  var cur=(VIEW==='guide'||VIEW==='myyear'||VIEW==='nextyear')?'more':(VIEW==='faith'?'dashboard':VIEW);   // these live under More
   document.getElementById('nav').innerHTML=NAV.map(function(v){
     return '<button type="button"'+(v[0]===cur?' class="on" aria-current="page"':'')+' onclick="go(\''+v[0]+'\')">'+svgIcon(v[2],21)+v[1]+'</button>';}).join('');
 }
@@ -1550,8 +1649,7 @@ function renderDashboard(d){
   renderBell(d.problems);
   var o='';
   var hp=(typeof d.headlinePct==='number')?Math.max(0,Math.min(100,d.headlinePct)):pctOf(d.headline);
-  o+='<button class="card hero herobtn" onclick="openScoreDetail()" aria-label="Your score: see how it was worked out">'+ring(d.headline,hp)+'<div class="txt"><div class="lbl">Your score</div><div class="big">'+h(d.verdict)+'</div>'+
-     '<div class="sub">'+h(d.direction)+'</div><div class="howlink">How it\u2019s worked out \u203a</div></div></button>';
+  o+='<div id="dFaith">'+faithCardHtml()+'</div>';
   o+='<div id="dStories"></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
   o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
@@ -1580,7 +1678,7 @@ function renderDashboard(d){
      '<p class="muted" style="margin:0">Nothing yet. Use Report → Extra achievement when you do something off-plan.</p>')+'</div>';
   o+='</details>';
   document.getElementById('dBody').innerHTML=o;
-  DASH=d; drawChartBox();
+  DASH=d; drawChartBox(); loadFaith();
   drawHomeStories();
   renderToday();
 }
@@ -2493,6 +2591,7 @@ function openTask(row){
     var on=days.map(function(x){return x.trim();}).indexOf(d)!==-1;
     return '<label class="'+(on?'on':'')+'"><input type="checkbox" value="'+d+'"'+(on?' checked':'')+' onchange="this.parentNode.classList.toggle(\'on\',this.checked)">'+d+'</label>';}).join('');
   document.getElementById('tMode').value=t?(t.Mode||''):'';
+  document.getElementById('tKind').value=t&&t.Kind?t.Kind:(t&&t.Mode==='Clean'?'Every day counts':'Learning');
   document.getElementById('tN').value=t?t.N:365;
   document.getElementById('tStart').value=t?t.StartDate:BOOT.today;
   document.getElementById('tEnd').value=t?t.EndDate:'';
@@ -2528,6 +2627,9 @@ function saveTaskUI(){
   run().withSuccessHandler(function(r){
     if(r&&r.error){err('tErr',r.error);return;}
     closeM('taskM'); renderPlan(r.plan); refreshDashboardQuietly();
+    // the kind of task sits in its own column (YEAR_PLAN V): save it when it changed
+    var kind=document.getElementById('tKind').value, saved=(r.plan&&r.plan.tasks||[]).filter(function(x){return x.TaskID===r.taskId;}).sort(function(a,b){return b._row-a._row;})[0];
+    if(saved&&(saved.Kind||(saved.Mode==='Clean'?'Every day counts':'Learning'))!==kind) google.script.run.withSuccessHandler(function(){ saved.Kind=kind; loadFaith(); }).setTaskKind(saved._row,kind);
     var notes=[r.warning,r.googleForm].filter(Boolean);
     if(notes.length)alert('Saved as '+r.taskId+'.\n\n'+notes.join('\n\n'));
   }).saveTask(task);
