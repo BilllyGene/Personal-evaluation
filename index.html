@@ -641,6 +641,8 @@
       .ticks label input:checked:not(:disabled)+.tn{animation:peTick .35s ease-out}
       @keyframes peTick{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
     }
+    .holdnow{background:rgba(79,195,232,.1);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 8px}
+    #holdSet input[type=date]{min-height:40px;border-radius:12px}
     .story .sumcard{width:100%}
     .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin-top:18px}
     .sumgrid div span{display:block;font-size:14px;font-weight:700;opacity:.82}
@@ -824,7 +826,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-b</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -889,6 +891,7 @@
   <div id="setM" class="modal-bg hidden" onclick="if(event.target===this)closeM('setM')"><div class="modal">
     <h2>Settings</h2><div id="storySet"></div>
     <h3 style="margin-top:22px">Phone alerts</h3><div id="alertSet"></div>
+    <h3 style="margin-top:22px">Put an area on hold</h3><div id="holdSet"></div>
     <button class="full" style="margin-top:16px" onclick="saveStorySettings(this)">Save settings</button>
     <div class="actions"><button class="secondary" onclick="closeM('setM')">Close</button></div>
   </div></div>
@@ -1393,7 +1396,7 @@ function drawStorySettings(){
   var e=document.getElementById('storySet'); if(!e)return;
   e.innerHTML='<p class="muted" style="margin:0">Loading…</p>';
   google.script.run.withFailureHandler(function(x){ e.innerHTML='<p class="muted">'+h(x&&x.message?x.message:'Could not load.')+'</p>'; }).withSuccessHandler(function(o){
-    if(!o)return; var mm=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p=String(o.yearFrom||'12-20').split('-');
+    if(!o)return; drawHoldSettings(o); var mm=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p=String(o.yearFrom||'12-20').split('-');
     e.innerHTML='<div class="stset"><label for="ssDay">Year story arrives</label><span style="display:flex;gap:6px"><select id="ssDay" aria-label="Day">'+Array.from({length:31},function(_,i){return '<option'+(i+1===+p[1]?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select id="ssMon" aria-label="Month">'+mm.map(function(m,i){return '<option value="'+(i+1)+'"'+(i+1===+p[0]?' selected':'')+'>'+m+'</option>';}).join('')+'</select></span></div>'+
       '<div class="stset"><label for="ssDays">Days a story stays on Home</label><input id="ssDays" type="number" inputmode="numeric" min="1" max="31" value="'+(o.days||7)+'" style="width:80px"></div>'+
       (o.purityWeight!=null?'<div class="stset"><label for="ssPw">Purity in your score<small style="display:block;font-weight:500;color:var(--muted)">Share of one life area. 0% = left out</small></label><select id="ssPw">'+[0,10,15,20,25,30,40,50,75,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.purityWeight*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
@@ -1569,7 +1572,7 @@ function drawAlertCard(){
   var e=document.getElementById('dAlerts'); if(!e)return; var o='';
   if(window.PE_ON_GITHUB&&PUSHC&&PUSHC.ready&&!pushOnHere()&&Date.now()>Number(store(PUSH_KEY+'_later')||0)){
     if(pushIOS()&&!pushHome()) o='<div class="card alertcard"><b>🔔 Phone alerts</b><p>On iPhone, alerts work once the app is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p><div class="acts"><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
-    else if(pushCan()&&Notification.permission!=='denied') o='<div class="card alertcard"><b>🔔 Turn on phone alerts</b><p>A short alert in the morning when tasks are due, and one in the evening if you haven’t reported. Free; switch off any time.</p><div class="acts"><button onclick="pushTurnOn(this)">Turn on</button><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
+    else if(pushCan()&&Notification.permission!=='denied') o='<div class="card alertcard"><b>🔔 Turn on phone alerts</b><p>A reminder in the evening if you haven’t reported, and an alert when a story is ready or something needs fixing. Free; switch off any time.</p><div class="acts"><button onclick="pushTurnOn(this)">Turn on</button><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
   }
   e.innerHTML=o;
 }
@@ -1637,9 +1640,46 @@ function pushGo(url){
 }
 try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.type==='pe-go')pushGo(ev.data.url); }); }catch(e){}
 (function(){ if(!/[?&]go=/.test(location.search))return; var u=location.href; (function wait(n){ if(window.BOOT&&document.getElementById('dBody')&&n>0&&(STORIES.length||n<40)){ pushGo(u); return; } if(n<60)setTimeout(function(){wait(n+1);},250); })(0); })();
+/* ===================================================================
+ * (14 Dec) AN AREA ON HOLD (Settings), e.g. Ministry during the break.
+ * The sheet ends this year's tasks in that area the day before the hold
+ * and starts next year's on the back-on day (see Year.gs Part 7).
+ * =================================================================== */
+var HOLD=null;
+function heldRow(t){ var hd=(PLAN&&PLAN.hold)||HOLD; return !!(hd&&hd.active&&(hd.rows||[]).indexOf(Number(t._row))!==-1); }
+function fmtDay(s){ if(!s)return ''; var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }
+function drawHoldSettings(o){
+  var e=document.getElementById('holdSet'); if(!e)return;
+  if(!o){ e.innerHTML='<p class="muted" style="margin:0">Loading…</p>'; return; }
+  HOLD=o.hold||null; var hd=HOLD||{}, areas=o.holdAreas||[], today=(BOOT&&BOOT.today)||ymdOf(new Date());
+  e.innerHTML=(hd.active?'<p class="holdnow">⏸ <b>'+h(hd.areaName||hd.area)+'</b> is on hold since '+h(fmtDay(hd.from))+(hd.back?' · back on '+h(fmtDay(hd.back)):'')+'. Its tasks don’t count as missed and aren’t on your Report until then.</p>':'<p class="muted" style="margin:0 0 6px;font-size:13.5px">Pause a whole area for a break. Its days on hold never count as missed.</p>')+
+    '<div class="stset"><label for="hdArea">Area</label><select id="hdArea">'+areas.map(function(a){ var id=a.id||a.AreaID; return '<option value="'+h(id)+'"'+((hd.area||'MI')===id?' selected':'')+'>'+h(a.name||a.AreaName||id)+'</option>'; }).join('')+'</select></div>'+
+    '<div class="stset"><label for="hdFrom">On hold from</label><input id="hdFrom" type="date" value="'+h(hd.from||today)+'"></div>'+
+    '<div class="stset"><label for="hdBack">Back on<small style="display:block;font-weight:500;color:var(--muted)">In the new year</small></label><input id="hdBack" type="date" value="'+h(hd.back||'')+'"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="secondary" style="flex:1" onclick="saveHold(this)">'+(hd.active?'Save the dates':'Put on hold')+'</button>'+(hd.active?'<button class="secondary" style="flex:1" onclick="endHold(this)">End the hold</button>':'')+'</div>';
+}
+function saveHold(btn){
+  var o={area:document.getElementById('hdArea').value,from:document.getElementById('hdFrom').value,back:document.getElementById('hdBack').value};
+  if(!o.from){ alert('Choose the first day on hold.'); return; }
+  btn.disabled=true; btn.textContent='Saving…';
+  google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Put on hold'; alert(e&&e.message?e.message:e); }).withSuccessHandler(function(r){
+    if(!r||r.error){ btn.disabled=false; btn.textContent='Put on hold'; alert((r&&r.error)||'Not saved.'); return; }
+    if(r.plan){ PLAN=r.plan; try{ renderPlan(r.plan); }catch(x){} }
+    drawHoldSettings({hold:r.hold,holdAreas:(r.plan&&r.plan.areas)||[]}); refreshDashboardQuietly(); try{ loadReportForm(); }catch(x){} loadFaith();
+  }).setHold(o);
+}
+function endHold(btn){
+  if(!confirm('End the hold now? Its tasks come back today, and the days since the hold started will count as not done.'))return;
+  btn.disabled=true; btn.textContent='Ending…';
+  google.script.run.withSuccessHandler(function(r){
+    if(!r||r.error){ btn.disabled=false; alert((r&&r.error)||'Not changed.'); return; }
+    if(r.plan){ PLAN=r.plan; try{ renderPlan(r.plan); }catch(x){} }
+    drawHoldSettings({hold:r.hold,holdAreas:(r.plan&&r.plan.areas)||[]}); refreshDashboardQuietly(); loadFaith();
+  }).setHold({stop:true});
+}
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-b · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -2347,8 +2387,8 @@ function renderPlan(p){
     return '<div class="card'+(g.Active==='No'?' retired':'')+'"><div class="row" style="padding:0 0 8px;border-bottom:none"><span><span class="tag">'+h(areaName(g.AreaID))+'</span> <span class="muted" style="font-size:12.5px">'+h(g.GoalID)+' · '+h(g.PlanYear)+'</span></span>'+
       '<button class="small secondary" onclick="openGoal('+g._row+')">Edit</button></div><b>'+h(g.Goal)+'</b><div class="muted" style="margin-top:4px">'+h(g.SuccessMeasure)+'</div></div>';
   }).join('');
-  var byGoal={}, gone=[];
-  p.tasks.forEach(function(t){ if(isRetired(t))gone.push(t); else (byGoal[t.GoalID]=byGoal[t.GoalID]||[]).push(t);});
+  var byGoal={}, gone=[], held=[];
+  p.tasks.forEach(function(t){ if(heldRow(t))held.push(t); else if(isRetired(t))gone.push(t); else (byGoal[t.GoalID]=byGoal[t.GoalID]||[]).push(t);});
   PLAN_TROW=function(t,r){ return trow(t,r); };
   function trow(t,ret){
     var when=t.Pattern+(t.Pattern==='Chosen days'?': '+t.Days:'')+(t.Mode==='Clean'?' · clean':'');
@@ -2370,7 +2410,7 @@ function renderPlan(p){
   document.getElementById('pTasks').innerHTML=p.goals.map(function(g){
     var ts=byGoal[g.GoalID]||[]; if(!ts.length)return '';
     return '<div class="card"><div class="muted" style="font-size:13px;font-weight:600;margin-bottom:2px">'+h(areaName(g.AreaID))+' · '+h(g.Goal)+'</div>'+ts.map(function(t){return trow(t,false);}).join('')+'</div>';
-  }).join('')+(gone.length?'<details class="nums rfold"><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+'Retired tasks ('+gone.length+')</summary><p class="muted" style="margin:0 2px 10px;font-size:13px">Tasks that have stopped. Their past days still count. Tap Bring back to make one active again.</p><div class="card">'+gone.map(function(t){return trow(t,true);}).join('')+'</div></details>':'');
+  }).join('')+(held.length?'<details class="nums rfold" open><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+'⏸ On hold ('+held.length+')</summary><p class="muted" style="margin:0 2px 10px;font-size:13px">'+h((p.hold.areaName||p.hold.area))+' is on hold'+(p.hold.back?' until '+h(fmtDay(p.hold.back)):'')+'. Change it in More → Settings.</p><div class="card">'+held.map(function(t){ return '<div class="prow retired"><div class="pn">'+h(t.TaskName)+' <span class="tid">'+h(t.TaskID)+'</span></div><div class="pm"><span class="tag warn">on hold</span></div></div>'; }).join('')+'</div></details>':'')+(gone.length?'<details class="nums rfold"><summary>'+svgIcon('<path d="M5 9l7 7 7-7"/>',16,2.6)+'Retired tasks ('+gone.length+')</summary><p class="muted" style="margin:0 2px 10px;font-size:13px">Tasks that have stopped. Their past days still count. Tap Bring back to make one active again.</p><div class="card">'+gone.map(function(t){return trow(t,true);}).join('')+'</div></details>':'');
   document.getElementById('pTags').innerHTML=tagsCard();
   showPlanMode();
   planSearch();
