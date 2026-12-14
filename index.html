@@ -289,6 +289,9 @@
     .pri.p1{background:var(--aqua);color:var(--ink);border-color:var(--aqua)} .pri.p2{border-color:var(--aqua);color:var(--aqua)}
     .prow{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
     .prow .pn{line-height:1.35} .tname{font-size:16.5px;font-weight:700} .tid{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em} .prow .pm{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
+    .ptime{display:inline-flex;align-items:center;gap:4px;width:auto;margin:0 0 6px;padding:4px 11px;border-radius:999px;border:1px solid rgba(92,200,240,.45);background:rgba(92,200,240,.12);color:var(--aqua);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+    .ptime.none{border-style:dashed;background:none;color:var(--muted);font-weight:600;font-size:13px}
+    .yearsel{width:auto;display:inline-block;margin:0 0 10px;padding:8px 38px 8px 14px;border-radius:999px;font-size:15px;font-weight:800;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235CC8F0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
     .prow .pnote{font-size:13px;color:var(--sec);margin-top:4px;line-height:1.4}
     .prow .pb{display:flex;gap:8px;margin-top:10px;align-items:center} .prow .pb .prisel{flex:1;margin:0;max-width:none}
     .prow .pb button{flex:0 0 auto} .prow .chips{border:none;padding-bottom:0;margin-bottom:0}
@@ -301,6 +304,12 @@
     .tmrow .tmt.none{color:var(--muted);font-weight:500}
     .tmrow .tmn{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
     .tmrow .tmm{font-size:12px;color:var(--muted);white-space:nowrap}
+    .rtime{display:block;font-size:12.5px;font-weight:800;color:var(--aqua);margin-bottom:2px;font-variant-numeric:tabular-nums}
+    .tomcard{display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:12px}
+    .tomcard .tomtxt{flex:1;min-width:0}
+    .tomcard b{display:block;font-size:15.5px;margin-bottom:2px}
+    .tomcard span{font-size:13px;color:var(--muted);line-height:1.35}
+    .tomcard .tomgo{color:var(--aqua);font-weight:800;font-size:14px;white-space:nowrap}
     .tmrow.tap{cursor:pointer}
     .tmrow.tap:active{opacity:.6}
     .tmrow .tmd{font-size:12px;color:var(--muted);font-weight:500}
@@ -846,7 +855,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-e</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-f</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -1695,6 +1704,15 @@ function openTimes(){
   var alt=document.getElementById('tmAlt'); alt.textContent='Tomorrow'; alt.setAttribute('onclick',"closeM('tmM');openTomorrow()");
   document.getElementById('tmM').classList.remove('hidden');
 }
+function drawTomorrowCard(){
+  var e=document.getElementById('dTomorrow'); if(!e||!BOOT||!PLAN||!PLAN.tasks)return;
+  try{
+    var day=addDay(BOOT.today,1), f=buildForm(day), y=day.slice(0,4), p=day.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+    var due=f.groups.due.map(function(t){ return {name:t.name,time:taskTime(t.id,y)}; }), timed=due.filter(function(t){ return t.time; }).sort(function(a,b){ return a.time<b.time?-1:1; });
+    var sub=due.length?(due.length+(due.length===1?' task':' tasks')+(timed.length?' · first at '+clock12(timed[0].time)+', '+timed[0].name:'')):'Nothing due';
+    e.innerHTML='<div class="card tomcard" role="button" tabindex="0" onclick="openTomorrow()"><div class="tomtxt"><b>📋 Tomorrow · '+h(f.dayName.slice(0,3)+' '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()])+'</b><span>'+h(sub)+'</span></div><span class="tomgo">See ›</span></div>';
+  }catch(x){ e.innerHTML=''; }
+}
 function openTomorrow(day){
   if(!BOOT||!PLAN||!PLAN.tasks){ setTimeout(function(){ openTomorrow(day); },400); return; }
   day=/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day:addDay(BOOT.today,1);
@@ -1764,7 +1782,7 @@ function endHold(btn){
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1894,6 +1912,7 @@ function renderDashboard(d){
   o+='<div id="dFaith">'+faithCardHtml()+'</div><div id="dAlerts"></div>';
   o+='<div id="dStories"></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
+  o+='<div id="dTomorrow"></div>'; setTimeout(drawTomorrowCard,0);   // (14 Dec-f) tomorrow at a glance
   o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
   // (8 Dec) a calmer Home: the rest is one tap away, nothing removed
   var homeOpen=store('pe_homeMore')==='1';
@@ -2217,7 +2236,7 @@ function loadReportForm(){
       var undone=items.filter(function(t){return f.alreadyTicked.indexOf(t.id)===-1;});
       var alreadyDone=items.filter(function(t){return f.alreadyTicked.indexOf(t.id)!==-1;});
       function mkRow(t,isDone,i){
-        return '<label data-i="'+(i||0)+'" class="'+(isDone?'ticked saved':'')+'"><input type="checkbox" value="'+h(t.option)+'"'+(isDone?' checked disabled':'')+' onchange="tickMove(this)"><span class="tn">'+priBadge(t.pri)+h(t.name)+(t.desc?'<span class="tnote">'+h(t.desc)+'</span>':'')+'<small>'+h(t.id)+(t.note?' \u00b7 '+h(t.note):'')+'</small></span>'+(t.mins?'<span class="tmin">'+fmtMin(t.mins)+'</span>':'')+(isDone?'<span class="done">done</span>':'')+'</label>';
+        return '<label data-i="'+(i||0)+'" class="'+(isDone?'ticked saved':'')+'"><input type="checkbox" value="'+h(t.option)+'"'+(isDone?' checked disabled':'')+' onchange="tickMove(this)"><span class="tn">'+(function(){ var tt=taskTime(t.id,String(FORM&&FORM.date||BOOT.today).slice(0,4)); return tt?'<span class="rtime">⏰ '+h(clock12(tt))+'</span>':''; })()+priBadge(t.pri)+h(t.name)+(t.desc?'<span class="tnote">'+h(t.desc)+'</span>':'')+'<small>'+h(t.id)+(t.note?' \u00b7 '+h(t.note):'')+'</small></span>'+(t.mins?'<span class="tmin">'+fmtMin(t.mins)+'</span>':'')+(isDone?'<span class="done">done</span>':'')+'</label>';
       }
       return '<div class="card ticks'+(cls||'')+'">'+undone.map(function(t,i){return mkRow(t,false,i);}).join('')+(alreadyDone.length?'<div class="ticks-done-sep">Done</div>'+alreadyDone.map(function(t){return mkRow(t,true);}).join(''):'')+'</div>';
     }
@@ -2460,7 +2479,8 @@ function renderPlan(p){
   if(!PLAN_YEAR||yrs.indexOf(PLAN_YEAR)===-1) PLAN_YEAR=yrs.indexOf(thisY)!==-1?thisY:(yrs.length?yrs[yrs.length-1]:thisY);
   p={goals:p.goals.filter(function(g){return Number(g.PlanYear)===PLAN_YEAR;}),tasks:p.tasks.filter(function(t){return Number(t.PlanYear)===PLAN_YEAR;}),
      areas:p.areas,patterns:p.patterns,slots:p.slots,weeklyColumns:p.weeklyColumns,goalRoom:p.goalRoom,hold:p.hold||HOLD||null};
-  var n=yrs.length>1?'<div class="seg">'+yrs.map(function(y){return '<button class="'+(y===PLAN_YEAR?'on':'')+'" onclick="setPlanYear('+y+')">'+y+'</button>';}).join('')+'</div>':'';
+  // (14 Dec-f) one year button: it opens on this year by itself (2027 from 1 January); tap it to pick another year
+  var n=yrs.length>1?'<select class="yearsel" aria-label="Year" onchange="setPlanYear(Number(this.value))">'+yrs.slice().reverse().map(function(y){return '<option value="'+y+'"'+(y===PLAN_YEAR?' selected':'')+'>'+y+(y===thisY?' (this year)':y===thisY+1?' (next year)':'')+'</option>';}).join('')+'</select>':'';
   if(p.slots.free===0){
     n+='<div class="note"><b>The engine is full.</b> Your CALC sheet reads '+p.slots.total+' task rows (YEAR_PLAN rows '+p.slots.first+'–'+p.slots.last+
       ') and every one holds a task. A new task can’t be scored until the engine is extended, so <b>+ Add task</b> will tell you rather than add a task that counts for nothing. Editing and retiring still work.</div>';
@@ -2488,8 +2508,9 @@ function renderPlan(p){
     var noDay=(!ret&&t.Active==='Yes'&&t.Pattern==='Chosen days'&&!String(t.Days||'').trim())?'<span class="tag warn" title="This task has no days assigned — it will never appear on Today or Report.">⚠ no day set</span> ':'';
     var dp=dayPriText(dayPriMap(t));
     var dmn=dayMinMap(t), dmt=Object.keys(dmn).map(function(d){return d+' '+fmtMin(dmn[d]);}).join(', ');
-    return '<div class="prow'+(ret?' retired':'')+'"><div class="pn">'+priBadge(t.Priority)+'<span class="tname">'+h(t.TaskName)+'</span> <span class="tid">'+h(t.TaskID)+'</span></div>'+
-      '<div class="pm">'+(t.Time?'<span class="tat">⏰ '+h(clock12(t.Time))+'</span> ':'')+'<span id="when'+t._row+'">'+h(when)+'</span>'+(t.Minutes&&t.Mode!=='Clean'?' · '+fmtMin(t.Minutes):'')+(dmt?' ('+h(dmt)+')':'')+(dp?' · day priority '+h(dp):'')+'</div>'+
+    var clk=ret||t.Mode==='Clean'?'':(t.Time?'<button class="ptime" onclick="openTask('+t._row+')" aria-label="Time of day, tap to change">⏰ '+h(clock12(t.Time))+'</button>':'<button class="ptime none" onclick="openTask('+t._row+')">⏰ No time · tap to set</button>');
+    return '<div class="prow'+(ret?' retired':'')+'">'+clk+'<div class="pn">'+priBadge(t.Priority)+'<span class="tname">'+h(t.TaskName)+'</span> <span class="tid">'+h(t.TaskID)+'</span></div>'+
+      '<div class="pm"><span id="when'+t._row+'">'+h(when)+'</span>'+(t.Minutes&&t.Mode!=='Clean'?' · '+fmtMin(t.Minutes):'')+(dmt?' ('+h(dmt)+')':'')+(dp?' · day priority '+h(dp):'')+'</div>'+
       ((t.Tags||[]).length?'<div class="pm">'+t.Tags.map(function(g){return '<span class="htag">#'+h(g)+'</span>';}).join('')+'</div>':'')+
       (t.Note?'<div class="pnote">'+h(t.Note)+'</div>':'')+(ends||off||out||noDay?'<div class="pm">'+ends+off+out+noDay+'</div>':'')+
       '<div class="pb">'+(ret?'':'<select class="prisel" aria-label="Priority" onchange="setPri('+t._row+',this.value)">'+priOptions(t.Priority).replace('No priority','Priority –')+'</select>')+
