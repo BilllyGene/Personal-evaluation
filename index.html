@@ -295,6 +295,21 @@
     .htag{display:inline-block;font-size:12px;font-weight:600;color:var(--aqua);margin-right:6px}
     .tat{display:inline-block;font-size:12px;font-weight:700;color:var(--aqua);margin-right:2px;font-variant-numeric:tabular-nums}
     .alskip{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+    .tmrow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+    .tmrow:last-child{border-bottom:none}
+    .tmrow .tmt{min-width:68px;font-size:13px;font-weight:700;color:var(--aqua);font-variant-numeric:tabular-nums}
+    .tmrow .tmt.none{color:var(--muted);font-weight:500}
+    .tmrow .tmn{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
+    .tmrow .tmm{font-size:12px;color:var(--muted);white-space:nowrap}
+    .tmrow.tap{cursor:pointer}
+    .tmrow.tap:active{opacity:.6}
+    .tmrow .tmd{font-size:12px;color:var(--muted);font-weight:500}
+    .tmrow .tmset{font-size:12px;font-weight:700;color:var(--aqua);white-space:nowrap}
+    .alwho{display:flex;gap:6px;margin:4px 0 6px}
+    .alwho button{flex:1;margin:0;padding:10px 8px;font-size:13.5px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--sec);border:1px solid var(--line)}
+    .alwho button.on{background:var(--aqua);color:#04202c;border-color:var(--aqua);font-weight:800}
+    .tmhead{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:12px 2px 2px}
+    .tmlink{background:none;border:none;padding:0;margin:0;color:var(--aqua);font-size:13px;font-weight:700;cursor:pointer;width:auto}
     .alskip label{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);font-size:13px;font-weight:600;cursor:pointer}
     .alskip label.on{background:#17425A;color:#CFEEFA}
     .alskip input{margin:0;width:auto}
@@ -831,7 +846,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-c</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-e</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -919,6 +934,14 @@
 
   <div id="busyPill" class="hidden" role="status" aria-live="polite"><span class="spin"></span>Saving…</div>
   <!-- move a task: days + priority (By day view) -->
+  <div id="tmM" class="modal-bg hidden" onclick="if(event.target===this)closeM('tmM')"><div class="modal">
+    <h2 id="tmTitle">Tomorrow</h2>
+    <div id="tmSub" class="muted" style="margin:-4px 0 10px;font-size:13.5px"></div>
+    <div id="tmList"></div>
+    <p class="muted" id="tmFoot" style="font-size:12.5px;margin:12px 2px 0"></p>
+    <div class="actions"><button class="secondary" id="tmAlt" onclick="closeM('tmM');openTimes()">All task times</button><button onclick="closeM('tmM')">Done</button></div>
+  </div></div>
+
   <div id="dayM" class="modal-bg hidden"><div class="modal">
     <h2 id="dmTitle">Task</h2>
     <div id="dmSub" class="muted" style="margin-bottom:6px"></div>
@@ -1417,7 +1440,7 @@ function saveStorySettings(btn){
   var pw=document.getElementById('ssPw'); if(pw)o.purityWeight=Number(pw.value);
   var fm=document.getElementById('ssFm'); if(fm)o.faithMonths=Number(fm.value);
   var sk=document.getElementById('ssSk'); if(sk)o.slowKeep=Number(sk.value);
-  var al=alertChoices(); if(al){ o.alertMorning=al.alertMorning; o.alertEvening=al.alertEvening; o.alertKinds=al.alertKinds; o.alertSkip=al.alertSkip; o.badgeMode=al.badgeMode; if(PUSHC){ PUSHC.morning=al.alertMorning; PUSHC.evening=al.alertEvening; PUSHC.kinds=al.alertKinds; PUSHC.skip=al.alertSkip; PUSHC.badge=al.badgeMode; store('pe_pushc',PUSHC); badgeSync(); } }
+  var al=alertChoices(); if(al){ o.alertMorning=al.alertMorning; o.alertEvening=al.alertEvening; o.alertTomorrow=al.alertTomorrow; o.alertKinds=al.alertKinds; o.alertSkip=al.alertSkip; o.badgeMode=al.badgeMode; if(PUSHC){ PUSHC.morning=al.alertMorning; PUSHC.evening=al.alertEvening; PUSHC.kinds=al.alertKinds; PUSHC.skip=al.alertSkip; PUSHC.badge=al.badgeMode; store('pe_pushc',PUSHC); badgeSync(); } }
   btn.disabled=true; btn.textContent='Saving…';
   google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save settings'; alert(e&&e.message?e.message:e); })
     .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save settings'; },1500); if(l)setStories(l); loadFaith(); }).setStorySettings(o);
@@ -1578,7 +1601,7 @@ function drawAlertCard(){
   var e=document.getElementById('dAlerts'); if(!e)return; var o='';
   if(window.PE_ON_GITHUB&&PUSHC&&PUSHC.ready&&!pushOnHere()&&Date.now()>Number(store(PUSH_KEY+'_later')||0)){
     if(pushIOS()&&!pushHome()) o='<div class="card alertcard"><b>🔔 Phone alerts</b><p>On iPhone, alerts work once the app is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p><div class="acts"><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
-    else if(pushCan()&&Notification.permission!=='denied') o='<div class="card alertcard"><b>🔔 Turn on phone alerts</b><p>An alert at each task’s time, a reminder at night if you haven’t reported, and one when a story is ready. Ministry stays with your Ahavah app. Free; switch off any time.</p><div class="acts"><button onclick="pushTurnOn(this)">Turn on</button><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
+    else if(pushCan()&&Notification.permission!=='denied') o='<div class="card alertcard"><b>🔔 Turn on phone alerts</b><p>Your tasks for tomorrow the evening before, a check at the end of the day of what isn’t ticked yet, and one when a story is ready. Ministry stays with your Ahavah app. Free; switch off any time.</p><div class="acts"><button onclick="pushTurnOn(this)">Turn on</button><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
   }
   e.innerHTML=o;
 }
@@ -1617,10 +1640,15 @@ function drawAlertSettings(){
   var c=PUSHC; if(!c){ e.innerHTML='<p class="muted" style="margin:0">Loading…</p>'; loadPushConfig(); setTimeout(drawAlertSettings,1500); return; }
   if(!c.ready){ e.innerHTML='<p class="muted" style="margin:0">Not set up yet: Firebase still needs to be connected.</p>'; return; }
   var on=pushOnHere(), hrs=function(id,v){ return '<select id="'+id+'">'+Array.from({length:24},function(_,i){ var l=(i%12||12)+(i<12?' am':' pm'); return '<option value="'+i+'"'+(i===v?' selected':'')+'>'+l+'</option>'; }).join('')+'</select>'; };
+  var app=!!(c.kinds&&c.kinds.times);
   e.innerHTML='<div class="stset"><label>This phone</label>'+(on?'<button class="secondary" onclick="pushThisPhone(false,this)">On · turn off</button>':'<button onclick="pushTurnOn(this)">Turn on</button>')+'</div>'+
+    '<div class="lab" style="margin-top:6px">Who reminds you at each task’s time?</div><div class="alwho" id="alWhoSeg"><button type="button" class="'+(app?'':'on')+'" onclick="alWho(false)">My phone’s Reminders</button><button type="button" class="'+(app?'on':'')+'" onclick="alWho(true)">This app</button></div>'+
+    '<input type="checkbox" id="alTimes" data-k="times" hidden'+(app?' checked':'')+'><p class="muted" id="alWhoNote" style="font-size:12.5px;margin:0 2px 6px">'+h(remindWhoText(app))+'</p>'+
+    '<button type="button" class="secondary small" style="margin:0 0 10px" onclick="closeM(\'setM\');openTimes()">⏰ See every task’s time</button>'+
     '<div class="stset"><label for="alMorn">Morning alerts at</label>'+hrs('alMorn',c.morning)+'</div>'+
-    '<div class="stset"><label for="alEve">Evening reminder at</label>'+hrs('alEve',c.evening)+'</div>'+
-    (c.kindList||[]).map(function(k){ return '<label class="stset alk"><span>'+h(k.name)+'<small style="display:block;font-weight:500;color:var(--muted)">'+(k.when==='morning'?'Morning':k.when==='time'?'At the time set on each task (Plan → Edit)':'Evening')+'</small></span><input type="checkbox" data-k="'+k.id+'"'+(c.kinds&&c.kinds[k.id]!==false?' checked':'')+'></label>'; }).join('')+
+    '<div class="stset"><label for="alTom">Tomorrow’s tasks at</label>'+hrs('alTom',c.tomorrow==null?20:c.tomorrow)+'</div>'+
+    '<div class="stset"><label for="alEve">End-of-day check at</label>'+hrs('alEve',c.evening)+'</div>'+
+    (c.kindList||[]).filter(function(k){ return k.id!=='times'; }).map(function(k){ return '<label class="stset alk"><span>'+h(k.name)+'<small style="display:block;font-weight:500;color:var(--muted)">'+(k.when==='morning'?'Morning':k.when==='time'?'At the time set on each task (Plan → Edit). Off if your phone Reminders do this':k.when==='tomorrow'?'The evening before: tap it to see tomorrow':'Evening')+'</small></span><input type="checkbox" data-k="'+k.id+'"'+(c.kinds&&c.kinds[k.id]!==false?' checked':'')+'></label>'; }).join('')+
     '<div class="lab" style="margin-top:8px">No task alerts for<small style="display:block;font-weight:500;color:var(--muted)">Ministry: your Ahavah app reminds you of those</small></div><div class="alskip">'+(c.areas||[]).map(function(a){ var id=a.id||a.AreaID, on=(c.skip||[]).indexOf(id)!==-1; return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-skip="'+h(id)+'"'+(on?' checked':'')+' onchange="this.parentNode.classList.toggle(\'on\',this.checked)">'+h(a.name||a.AreaName||id)+'</label>'; }).join('')+'</div>'+
     '<div class="stset"><label for="alBadge">Number on the app icon</label><select id="alBadge">'+['Each phone alert','Everything due','No number'].map(function(v){ return '<option'+(v===(c.badge||'Each phone alert')?' selected':'')+'>'+v+'</option>'; }).join('')+'</select></div>'+
     (on?'<button class="secondary full" style="margin-top:10px" onclick="pushTest(this)">Send a test alert to my phone</button>':'');
@@ -1632,18 +1660,65 @@ function pushThisPhone(on,btn){
 function pushTest(btn){ btn.disabled=true; btn.textContent='Sending…'; google.script.run.withFailureHandler(function(){ btn.disabled=false; btn.textContent='Send a test alert to my phone'; alert('Not sent.'); }).withSuccessHandler(function(r){ btn.disabled=false; btn.textContent=r&&r.ok?'Sent ✓ (arrives in a few seconds)':'Send a test alert to my phone'; if(!r||!r.ok)alert((r&&r.error)||'Not sent.'); }).testPush(); }
 function alertChoices(){
   var m=document.getElementById('alMorn'), ev=document.getElementById('alEve'), o={}; if(!m)return null;
-  o.alertMorning=Number(m.value); o.alertEvening=Number(ev.value); o.alertKinds={};
+  o.alertMorning=Number(m.value); o.alertEvening=Number(ev.value); var tm=document.getElementById('alTom'); if(tm)o.alertTomorrow=Number(tm.value); o.alertKinds={};
   [].forEach.call(document.querySelectorAll('#alertSet input[data-k]'),function(x){ o.alertKinds[x.getAttribute('data-k')]=x.checked; });
   o.alertSkip=[].map.call(document.querySelectorAll('#alertSet input[data-skip]:checked'),function(x){ return x.getAttribute('data-skip'); });
   var b=document.getElementById('alBadge'); if(b)o.badgeMode=b.value;
   return o;
 }
-/* opening the right screen from an alert: ./?go=report | faith | bell | story&key=… */
+/* (14 Dec-d) TOMORROW: every task due tomorrow, in time order, so you can get ready the evening before.
+ * The evening alert "View your tasks for tomorrow" opens this. */
+function addDay(ymd,n){ var p=String(ymd).split('-'), d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function taskTime(id,year){ var t=(PLAN&&PLAN.tasks||[]).filter(function(x){ return x.TaskID===id&&Number(x.PlanYear)===Number(year); })[0]; return t&&t.Time||''; }
+/* (14 Dec-e) WHO REMINDS YOU AT EACH TASK'S TIME: your phone's Reminders, or this app. One switch in
+ * More → Settings → Phone alerts. Saved with Save, kept in the Sheet's alert choices (kind 'times'). */
+function appRemindsTimes(){ return !!(PUSHC&&PUSHC.kinds&&PUSHC.kinds.times); }
+function remindWhoText(app){ return app?'This app alerts you at each task’s time (Ministry stays with your Ahavah app). Switch your phone Reminders off so nothing comes twice. Tomorrow’s list and the end-of-day check still come.':'Your phone Reminders remind you at each time. This app sends tomorrow’s list in the evening and the end-of-day check.'; }
+function alWho(app){
+  var x=document.getElementById('alTimes'); if(x)x.checked=!!app;
+  [].forEach.call(document.querySelectorAll('#alWhoSeg button'),function(b,i){ b.classList.toggle('on',(i===1)===!!app); });
+  var n=document.getElementById('alWhoNote'); if(n)n.textContent=remindWhoText(app)+' Tap Save at the bottom.';
+}
+/* (14 Dec-e) EVERY TASK'S TIME in one list, the ones with no time first, so you can see at a glance that all are set. Tap one to set it. */
+function openTimes(){
+  if(!BOOT||!PLAN||!PLAN.tasks){ setTimeout(openTimes,400); return; }
+  var today=BOOT.today, y=Number(String(today).slice(0,4)), skip=(PUSHC&&PUSHC.skip)||['MI'];
+  var ts=PLAN.tasks.filter(function(t){ return t.TaskID&&t.Active==='Yes'&&Number(t.PlanYear)===y&&t.Mode!=='Clean'&&!(t.EndDate&&t.EndDate<today); });
+  var none=ts.filter(function(t){ return !t.Time; }), timed=ts.filter(function(t){ return t.Time; }).sort(function(a,b){ return a.Time<b.Time?-1:a.Time>b.Time?1:0; });
+  function days(t){ return t.Pattern==='Chosen days'?String(t.Days||'').replace(/,/g,', '):t.Pattern; }
+  function row(t){ var mi=skip.indexOf(String(t.TaskID).slice(0,2))!==-1;
+    return '<div class="tmrow tap" onclick="closeM(\'tmM\');openTask('+t._row+')"><span class="tmt'+(t.Time?'':' none')+'">'+(t.Time?h(clock12(t.Time)):'No time')+'</span><span class="tmn">'+priBadge(t.Priority)+h(t.TaskName)+'<span class="tmd" style="display:block">'+h(days(t))+(mi?' · reminded by Ahavah':'')+'</span></span><span class="tmset">'+(t.Time?'Edit':'Set')+'</span></div>'; }
+  document.getElementById('tmTitle').textContent='Task times · '+y;
+  document.getElementById('tmSub').textContent=timed.length+' of '+ts.length+' tasks have a time'+(none.length?' · '+none.length+' without':' · all set ✓');
+  document.getElementById('tmList').innerHTML=(none.length?'<div class="tmhead">No time yet</div>'+none.map(row).join(''):'')+(timed.length?'<div class="tmhead">By time</div>'+timed.map(row).join(''):'');
+  document.getElementById('tmFoot').textContent='Who reminds you at these times: '+(appRemindsTimes()?'this app.':'your phone Reminders.')+' Switch in More → Settings → Phone alerts. Tap a task to change its time.';
+  var alt=document.getElementById('tmAlt'); alt.textContent='Tomorrow'; alt.setAttribute('onclick',"closeM('tmM');openTomorrow()");
+  document.getElementById('tmM').classList.remove('hidden');
+}
+function openTomorrow(day){
+  if(!BOOT||!PLAN||!PLAN.tasks){ setTimeout(function(){ openTomorrow(day); },400); return; }
+  day=/^\d{4}-\d{2}-\d{2}$/.test(day||'')?day:addDay(BOOT.today,1);
+  var f=buildForm(day), g=f.groups, y=day.slice(0,4), p=day.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+  var due=g.due.map(function(t){ return {name:t.name,pri:t.pri,mins:t.mins,time:taskTime(t.id,y)}; });
+  due.sort(function(a,b){ return (a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:(a.pri||9)-(b.pri||9); });
+  var must=due.filter(function(t){ return t.pri===1; }).length, total=due.reduce(function(s,t){ return s+(Number(t.mins)||0); },0);
+  document.getElementById('tmTitle').textContent=(day===addDay(BOOT.today,1)?'Tomorrow · ':'')+f.dayName+' '+d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  document.getElementById('tmSub').textContent=due.length?(due.length+(due.length===1?' task':' tasks')+(must?' · '+must+' must-do':'')+(total?' · about '+fmtMin(total):'')):'Nothing is due that day.';
+  function row(t){ return '<div class="tmrow"><span class="tmt'+(t.time?'':' none')+'">'+(t.time?h(clock12(t.time)):'Any time')+'</span><span class="tmn">'+priBadge(t.pri)+h(t.name)+'</span>'+(t.mins?'<span class="tmm">'+h(fmtMin(t.mins))+'</span>':'')+'</div>'; }
+  var html=due.map(row).join('');
+  if(g.weekly.length) html+='<div class="tmhead">Due this week or month, any day</div>'+g.weekly.map(function(t){ return row({name:t.name,pri:t.pri,mins:t.mins,time:''}).replace('Any time','Not yet'); }).join('');
+  document.getElementById('tmList').innerHTML=html||'<p class="muted">Rest well.</p>';
+  document.getElementById('tmFoot').textContent='These are the times you get reminded, by '+(appRemindsTimes()?'this app':'your phone Reminders')+'. Change a time in Plan → Edit → Time of day.';
+  var alt=document.getElementById('tmAlt'); alt.textContent='All task times'; alt.setAttribute('onclick',"closeM('tmM');openTimes()");
+  document.getElementById('tmM').classList.remove('hidden');
+}
+/* opening the right screen from an alert: ./?go=report | faith | bell | story&key=… | tomorrow&day=… */
 function pushGo(url){
   var q={}; try{ new URL(url,location.href).searchParams.forEach(function(v,k){q[k]=v;}); }catch(e){}
   var g=q.go; if(!g)return;
   if(g==='report')go('report');
   else if(g==='faith')openFaith();
+  else if(g==='tomorrow'){ go('dashboard'); openTomorrow(q.day); }
   else if(g==='bell'){ go('dashboard'); toggleBell(); }
   else if(g==='story'){ var i=-1; STORIES.forEach(function(x,j){ if(x.key===q.key)i=j; }); if(i>=0)openNotice(i,true); else go('dashboard'); }
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
@@ -1689,7 +1764,7 @@ function endHold(btn){
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-c · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14b'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-e · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1916,14 +1991,15 @@ function renderToday(){
   var el=document.getElementById('dToday');
   if(!el||!BOOT||!PLAN||!PLAN.tasks)return;
   var f=buildForm(BOOT.today), g=f.groups, rows=[], done=0;
-  g.due.forEach(function(t){rows.push({name:t.name,pri:t.pri,on:f.alreadyTicked.indexOf(t.id)!==-1,note:t.mins?fmtMin(t.mins):''});});
+  var yr=String(BOOT.today).slice(0,4);
+  g.due.forEach(function(t){ var tt=taskTime(t.id,yr); rows.push({name:t.name,pri:t.pri,on:f.alreadyTicked.indexOf(t.id)!==-1,note:(tt?clock12(tt)+(t.mins?' · ':''):'')+(t.mins?fmtMin(t.mins):'')});});
   g.weekly.forEach(function(t){rows.push({name:t.name,on:false,note:String(t.note||'').split(' \u00b7 ')[0]});});
   g.periodDone.forEach(function(t){rows.push({name:t.name,on:true,note:String(t.note||'').split(' \u00b7 ')[0]});});
   // already in your order (buildForm)
   rows.forEach(function(r){if(r.on)done++;});
   BADGE_DUE=rows.length-done; badgeSync();
   function cap(x){return x?x.charAt(0).toUpperCase()+x.slice(1):'';}
-  el.innerHTML=purposeCard(Number(String(BOOT.today).slice(0,4)),false)+'<div class="card today"><div class="today-head"><span>Today</span><span>'+(rows.length?done+' of '+rows.length+' done':'')+'</span></div>'+
+  el.innerHTML=purposeCard(Number(String(BOOT.today).slice(0,4)),false)+'<div class="card today"><div class="today-head"><span>Today</span><span>'+(rows.length?done+' of '+rows.length+' done · ':'')+'<button class="tmlink" onclick="openTomorrow()">Tomorrow →</button></span></div>'+
     (rows.length?rows.map(function(r){
       return '<div class="trow"><span class="tick'+(r.on?' on':'')+'" role="img" aria-label="'+(r.on?'Done':'Not done yet')+'">'+(r.on?svgIcon(CHECK,14,3.5):'')+'</span><span class="nm">'+priBadge(r.pri)+h(r.name)+'</span>'+(r.note?'<span class="nt">'+h(cap(r.note))+'</span>':'')+'</div>';
     }).join(''):'<div class="trow"><span class="nm muted">Nothing is due today.</span></div>')+'</div>';
@@ -2389,6 +2465,8 @@ function renderPlan(p){
     n+='<div class="note"><b>The engine is full.</b> Your CALC sheet reads '+p.slots.total+' task rows (YEAR_PLAN rows '+p.slots.first+'–'+p.slots.last+
       ') and every one holds a task. A new task can’t be scored until the engine is extended, so <b>+ Add task</b> will tell you rather than add a task that counts for nothing. Editing and retiring still work.</div>';
   } else n+='<p class="muted">Task slots free in the engine: '+p.slots.free+' of '+p.slots.total+'.</p>';
+  (function(){ var td=BOOT&&BOOT.today||'', ts=p.tasks.filter(function(t){ return t.Active==='Yes'&&t.Mode!=='Clean'&&!(t.EndDate&&t.EndDate<td); }), wt=ts.filter(function(t){ return t.Time; }).length;
+    if(ts.length) n+='<p class="muted" style="margin-top:-4px">⏰ '+wt+' of '+ts.length+' tasks have a time'+(wt<ts.length?' · '+(ts.length-wt)+' without':' ✓')+' · <button class="tmlink" onclick="openTimes()">See all times</button></p>'; })();
   n+=purposeCard(PLAN_YEAR,true);
   n+='<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 14px"><span style="flex:1;font-size:14.5px">Priority scale: 1 (must do today) to</span><select class="prisel" style="margin:0" onchange="setPriMax(this.value)">'+
      [2,3,4,5,6,7,8,9,10].map(function(i){return '<option'+(i===priMax()?' selected':'')+'>'+i+'</option>';}).join('')+'</select></div>';
