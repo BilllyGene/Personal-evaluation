@@ -8,8 +8,14 @@
  * app on a blank screen; this one avoids that.)
  *
  * Your data never passes through here: calls to your sheet go straight out.
+ *
+ * (14 Dec) Two additions, both from the Ahavah app:
+ *  - Blank-screen guard: a page under 500 characters (a failed GitHub publish)
+ *    is never stored and never shown over the good copy already on the phone.
+ *  - Phone alerts: shows each alert from your sheet (Firebase), and a tap opens
+ *    the app on the right screen.
  */
-var CACHE = 'pe-2026-11-29-d';
+var CACHE = 'pe-2026-12-14';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
@@ -49,12 +55,33 @@ self.addEventListener('fetch', function (e) {
       });
     }
     var net = fetch(req, { cache: 'no-store' }).then(function (res) {
-      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
-      give(res);
-      return res;
+      if (!res || !res.ok) { give(res); return res; }
+      return res.clone().text().then(function (txt) {
+        if (txt.length < 500) {                                          // an empty page: keep the good copy
+          return fromPhone().then(function (r) { give(r || res); return res; });
+        }
+        var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        give(res); return res;
+      });
     }).catch(function () {
       return fromPhone().then(function (r) { give(r || new Response('You are offline and this phone has no stored copy yet. Connect to the internet and open the app again.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })); });
     });
     setTimeout(function () { fromPhone().then(function (r) { give(r); }); }, WAIT);   // slow internet: show the stored copy
+  }));
+});
+
+// Phone alerts (14 Dec). Each alert carries a title, a text, the screen to open and its own tag,
+// so several alerts stay as several alerts.
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { var j = e.data ? e.data.json() : {}; d = j.data || (j.notification ? { title: j.notification.title, body: j.notification.body } : j) || {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Personal Evaluation', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || './' }, tag: d.tag || ('pe-' + Date.now()) }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { cs[i].postMessage({ type: 'pe-go', url: url }); return cs[i].focus(); } }
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
   }));
 });

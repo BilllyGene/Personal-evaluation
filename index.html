@@ -10,6 +10,23 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <script>
+  /* (13 Dec) The bottom bar must never move. Its distance from the bottom used to follow
+     env(safe-area-inset-bottom), which Safari changes while its toolbar shows and hides,
+     so the bar slid on scroll. Here the space is measured once, at the very start, and
+     locked into --safeB (px). Nothing later changes it. */
+  (function(){
+    var r=document.documentElement, b=0;
+    try{
+      var p=document.createElement('div'); p.style.cssText='position:fixed;bottom:0;height:0;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';
+      r.appendChild(p); b=parseFloat(getComputedStyle(p).paddingBottom)||0; r.removeChild(p);
+      var ios=/iPhone|iPad|iPod/.test(navigator.userAgent), home=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+      /* in the Safari browser the strip reads 0 while the toolbar shows: use the iPhone's real strip so the bar sits where it will sit anyway */
+      if(ios&&!home&&b===0&&Math.max(screen.width,screen.height)>=812) b=34;
+    }catch(e){}
+    r.style.setProperty('--safeB',b+'px');
+  })();
+  </script>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Personal Evaluation">
   <script>
@@ -471,7 +488,8 @@
      * =================================================================== */
     body{font-size:16px;letter-spacing:-.005em;touch-action:manipulation}
     button,.nav,.chip,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 112px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 112px);padding-bottom:calc(var(--navB) + var(--navH) + 32px)}
+    html,body{overscroll-behavior-y:none}
     h1{font-size:26px;letter-spacing:-.02em}
     h3{font-size:17px;font-weight:800;color:var(--text);margin:28px 4px 12px;letter-spacing:-.01em}
     .card h3{font-size:17px}
@@ -512,7 +530,12 @@
 
     /* the floating bar at the bottom */
     /* the floating bar: standard size, sitting where other apps' bars sit (just above the home line) */
-    .nav{bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px));width:calc(100% - 32px);max-width:440px;border-radius:32px;padding:4px;
+    /* (13 Dec) pinned: locked distance from the bottom (--navB), fixed height (--navH), its own layer.
+       Its size no longer depends on its buttons arriving, on fonts loading, or on Safari's toolbar. */
+    :root{--navH:62px;--navB:max(12px,calc(var(--safeB,0px) - 12px))}
+    .nav{position:fixed;bottom:var(--navB);left:0;right:0;margin:0 auto;transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform;
+      height:var(--navH);box-sizing:border-box;grid-template-rows:minmax(0,1fr);align-items:stretch;contain:layout size style;
+      width:calc(100% - 32px);max-width:440px;border-radius:32px;padding:4px;
       background:rgba(14,40,54,.82);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
       border:1px solid rgba(79,195,232,.16);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
     .nav button{min-height:52px;border-radius:26px;font-size:10.5px;font-weight:600;gap:2px;color:var(--sec);letter-spacing:0;transition:background .18s,color .18s}
@@ -610,6 +633,14 @@
     .flife .fl1{padding:10px 0;border-bottom:1px solid var(--line)}.flife .fl1:last-child{border-bottom:none}
     .fr{display:flex;justify-content:space-between;gap:10px;font-size:14px}.fr small{color:var(--muted)}.fr span{color:var(--sec)}
     .fguide{margin-top:18px}.fguide summary{cursor:pointer;font-weight:800;color:var(--aqua);min-height:40px;display:flex;align-items:center}.fguide p{color:var(--sec);font-size:14.5px;line-height:1.55;margin:10px 0 0}
+    .alertcard b{font-size:16px}.alertcard p{color:var(--sec);font-size:14px;margin:6px 0 10px;line-height:1.45}.alertcard .acts{display:flex;gap:8px}.alertcard .acts button{flex:1;margin:0}
+    #alertSet .alk{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}#alertSet .alk input{width:22px;height:22px;flex:0 0 22px}
+    @media (prefers-reduced-motion: no-preference){
+      .streak.on .flame{animation:peFlick 2.6s ease-in-out infinite;transform-origin:50% 90%}
+      @keyframes peFlick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.06,1.1) rotate(-2deg)}60%{transform:scale(.97,1.03) rotate(2deg)}}
+      .ticks label input:checked:not(:disabled)+.tn{animation:peTick .35s ease-out}
+      @keyframes peTick{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+    }
     .story .sumcard{width:100%}
     .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px;margin-top:18px}
     .sumgrid div span{display:block;font-size:14px;font-weight:700;opacity:.82}
@@ -793,7 +824,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 9 Dec-d</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -857,6 +888,8 @@
   </div></div>
   <div id="setM" class="modal-bg hidden" onclick="if(event.target===this)closeM('setM')"><div class="modal">
     <h2>Settings</h2><div id="storySet"></div>
+    <h3 style="margin-top:22px">Phone alerts</h3><div id="alertSet"></div>
+    <button class="full" style="margin-top:16px" onclick="saveStorySettings(this)">Save settings</button>
     <div class="actions"><button class="secondary" onclick="closeM('setM')">Close</button></div>
   </div></div>
   <div id="story" class="story hidden" role="dialog" aria-modal="true" aria-label="Story"></div>
@@ -1366,8 +1399,7 @@ function drawStorySettings(){
       (o.purityWeight!=null?'<div class="stset"><label for="ssPw">Purity in your score<small style="display:block;font-weight:500;color:var(--muted)">Share of one life area. 0% = left out</small></label><select id="ssPw">'+[0,10,15,20,25,30,40,50,75,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.purityWeight*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
       (o.faithMonths!=null?'<div class="stset"><label for="ssFm">Faithful now looks back<small style="display:block;font-weight:500;color:var(--muted)">Months, 3 to 12</small></label><select id="ssFm">'+[3,6,9,12].map(function(v){return '<option'+(v===o.faithMonths?' selected':'')+'>'+v+'</option>';}).join('')+'</select></div>':'')+
       (o.slowKeep!=null?'<div class="stset"><label for="ssSk">A slow-building month is kept at<small style="display:block;font-weight:500;color:var(--muted)">Share of what you planned that month</small></label><select id="ssSk">'+[50,60,70,75,80,90,100].map(function(v){return '<option value="'+v/100+'"'+(Math.round(o.slowKeep*100)===v?' selected':'')+'>'+v+'%</option>';}).join('')+'</select></div>':'')+
-      '<div class="stset"><label for="ssMonth">Monthly story</label><select id="ssMonth"><option value="on"'+(o.monthly!=='off'?' selected':'')+'>On</option><option value="off"'+(o.monthly==='off'?' selected':'')+'>Off</option></select></div>'+
-      '<button class="secondary full" style="margin-top:14px" onclick="saveStorySettings(this)">Save settings</button>';
+      '<div class="stset"><label for="ssMonth">Monthly story</label><select id="ssMonth"><option value="on"'+(o.monthly!=='off'?' selected':'')+'>On</option><option value="off"'+(o.monthly==='off'?' selected':'')+'>Off</option></select></div>';
   }).getStorySettings();
 }
 function saveStorySettings(btn){
@@ -1376,6 +1408,7 @@ function saveStorySettings(btn){
   var pw=document.getElementById('ssPw'); if(pw)o.purityWeight=Number(pw.value);
   var fm=document.getElementById('ssFm'); if(fm)o.faithMonths=Number(fm.value);
   var sk=document.getElementById('ssSk'); if(sk)o.slowKeep=Number(sk.value);
+  var al=alertChoices(); if(al){ o.alertMorning=al.alertMorning; o.alertEvening=al.alertEvening; o.alertKinds=al.alertKinds; if(PUSHC){ PUSHC.morning=al.alertMorning; PUSHC.evening=al.alertEvening; PUSHC.kinds=al.alertKinds; store('pe_pushc',PUSHC); } }
   btn.disabled=true; btn.textContent='Saving…';
   google.script.run.withFailureHandler(function(e){ btn.disabled=false; btn.textContent='Save settings'; alert(e&&e.message?e.message:e); })
     .withSuccessHandler(function(l){ btn.textContent='Saved ✓'; setTimeout(function(){ btn.disabled=false; btn.textContent='Save settings'; },1500); if(l)setStories(l); loadFaith(); }).setStorySettings(o);
@@ -1519,10 +1552,94 @@ function faithGuide(){
     '<p><b>Change the settings</b> in More \u2192 Settings, or on your sheet: CALC rows 41 to 43. The kind of each task is in Plan (open the task) or YEAR_PLAN column V.</p></details>';
 }
 /* ---- Settings: one place for every setting ---- */
-function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); }
+function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); drawAlertSettings(); }
+/* ===================================================================
+ * (14 Dec) PHONE ALERTS: the "Turn on" card, the Settings part, and
+ * opening the right screen when an alert is tapped (?go=…).
+ * Works in the GitHub app (it has the service worker); on iPhone only
+ * from the Home Screen icon (Apple's rule).
+ * =================================================================== */
+var PUSHC=store('pe_pushc')||null, PUSH_KEY='pe_push';
+function pushIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent); }
+function pushHome(){ return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches); }
+function pushCan(){ return !!(window.PE_ON_GITHUB&&'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window); }
+function pushOnHere(){ return store(PUSH_KEY)==='on'&&window.Notification&&Notification.permission==='granted'; }
+function loadPushConfig(){ if(!window.PE_ON_GITHUB)return; google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(c){ if(!c)return; PUSHC=c; store('pe_pushc',c); drawAlertCard(); }).getPushConfig(); }
+function drawAlertCard(){
+  var e=document.getElementById('dAlerts'); if(!e)return; var o='';
+  if(window.PE_ON_GITHUB&&PUSHC&&PUSHC.ready&&!pushOnHere()&&Date.now()>Number(store(PUSH_KEY+'_later')||0)){
+    if(pushIOS()&&!pushHome()) o='<div class="card alertcard"><b>🔔 Phone alerts</b><p>On iPhone, alerts work once the app is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p><div class="acts"><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
+    else if(pushCan()&&Notification.permission!=='denied') o='<div class="card alertcard"><b>🔔 Turn on phone alerts</b><p>A short alert in the morning when tasks are due, and one in the evening if you haven’t reported. Free; switch off any time.</p><div class="acts"><button onclick="pushTurnOn(this)">Turn on</button><button class="secondary" onclick="pushLater()">Not now</button></div></div>';
+  }
+  e.innerHTML=o;
+}
+function pushLater(){ store(PUSH_KEY+'_later',String(Date.now()+14*86400000)); drawAlertCard(); }
+function pushScript(src){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+function pushTurnOn(btn){
+  if(btn){ btn.disabled=true; btn.textContent='Turning on…'; }
+  function fail(m){ if(btn){ btn.disabled=false; btn.textContent='Turn on'; } alert(m||'Alerts could not be turned on. Try again.'); }
+  if(!pushCan())return fail(pushIOS()&&!pushHome()?'Open the app from your Home Screen icon first.':'This browser cannot show alerts.');
+  google.script.run.withFailureHandler(function(){ fail(); }).withSuccessHandler(function(c){
+    if(!c||!c.ready)return fail('Phone alerts are not set up yet.');
+    PUSHC=c; store('pe_pushc',c);
+    Notification.requestPermission().then(function(p){
+      if(p!=='granted')return fail('Alerts were not allowed. You can allow them later in your phone’s settings.');
+      var V='https://www.gstatic.com/firebasejs/10.12.5/';
+      return pushScript(V+'firebase-app-compat.js').then(function(){ return pushScript(V+'firebase-messaging-compat.js'); }).then(function(){
+        if(!firebase.apps.length)firebase.initializeApp(c.config);
+        return navigator.serviceWorker.getRegistration().then(function(reg){ return reg||navigator.serviceWorker.register('sw.js'); }).then(function(reg){
+          return navigator.serviceWorker.ready.then(function(){ return firebase.messaging().getToken({vapidKey:c.vapid,serviceWorkerRegistration:reg}); });
+        });
+      }).then(function(tok){
+        if(!tok)return fail();
+        google.script.run.withFailureHandler(function(){ fail(); }).withSuccessHandler(function(r){
+          if(!r||r.error)return fail(r&&r.error);
+          store(PUSH_KEY,'on'); store(PUSH_KEY+'_tok',tok); drawAlertCard(); if(document.getElementById('alertSet'))drawAlertSettings();
+          if(btn){ btn.textContent='On ✓'; }
+        }).savePushToken(tok,(pushIOS()?'iPhone':(/android/i.test(navigator.userAgent)?'Android':'Computer'))+' · '+new Date().toDateString());
+      });
+    }).catch(function(err){ fail('Alerts could not be turned on: '+(err&&err.message?err.message:err)); });
+  }).getPushConfig();
+}
+/* the Phone alerts part of Settings */
+function drawAlertSettings(){
+  var e=document.getElementById('alertSet'); if(!e)return;
+  if(!window.PE_ON_GITHUB){ e.innerHTML='<p class="muted" style="margin:0">Phone alerts work in the app opened from GitHub (your Home Screen icon).</p>'; return; }
+  var c=PUSHC; if(!c){ e.innerHTML='<p class="muted" style="margin:0">Loading…</p>'; loadPushConfig(); setTimeout(drawAlertSettings,1500); return; }
+  if(!c.ready){ e.innerHTML='<p class="muted" style="margin:0">Not set up yet: Firebase still needs to be connected.</p>'; return; }
+  var on=pushOnHere(), hrs=function(id,v){ return '<select id="'+id+'">'+Array.from({length:24},function(_,i){ var l=(i%12||12)+(i<12?' am':' pm'); return '<option value="'+i+'"'+(i===v?' selected':'')+'>'+l+'</option>'; }).join('')+'</select>'; };
+  e.innerHTML='<div class="stset"><label>This phone</label>'+(on?'<button class="secondary" onclick="pushThisPhone(false,this)">On · turn off</button>':'<button onclick="pushTurnOn(this)">Turn on</button>')+'</div>'+
+    '<div class="stset"><label for="alMorn">Morning alerts at</label>'+hrs('alMorn',c.morning)+'</div>'+
+    '<div class="stset"><label for="alEve">Evening reminder at</label>'+hrs('alEve',c.evening)+'</div>'+
+    (c.kindList||[]).map(function(k){ return '<label class="stset alk"><span>'+h(k.name)+'<small style="display:block;font-weight:500;color:var(--muted)">'+(k.when==='morning'?'Morning':'Evening')+'</small></span><input type="checkbox" data-k="'+k.id+'"'+(c.kinds&&c.kinds[k.id]!==false?' checked':'')+'></label>'; }).join('')+
+    (on?'<button class="secondary full" style="margin-top:10px" onclick="pushTest(this)">Send a test alert to my phone</button>':'');
+}
+function pushThisPhone(on,btn){
+  var tok=store(PUSH_KEY+'_tok'); if(!tok){ store(PUSH_KEY,'off'); drawAlertSettings(); return; }
+  btn.disabled=true; google.script.run.withSuccessHandler(function(){ store(PUSH_KEY,on?'on':'off'); drawAlertSettings(); drawAlertCard(); }).withFailureHandler(function(){ btn.disabled=false; }).setPushOn(tok,on);
+}
+function pushTest(btn){ btn.disabled=true; btn.textContent='Sending…'; google.script.run.withFailureHandler(function(){ btn.disabled=false; btn.textContent='Send a test alert to my phone'; alert('Not sent.'); }).withSuccessHandler(function(r){ btn.disabled=false; btn.textContent=r&&r.ok?'Sent ✓ (arrives in a few seconds)':'Send a test alert to my phone'; if(!r||!r.ok)alert((r&&r.error)||'Not sent.'); }).testPush(); }
+function alertChoices(){
+  var m=document.getElementById('alMorn'), ev=document.getElementById('alEve'), o={}; if(!m)return null;
+  o.alertMorning=Number(m.value); o.alertEvening=Number(ev.value); o.alertKinds={};
+  [].forEach.call(document.querySelectorAll('#alertSet input[data-k]'),function(x){ o.alertKinds[x.getAttribute('data-k')]=x.checked; });
+  return o;
+}
+/* opening the right screen from an alert: ./?go=report | faith | bell | story&key=… */
+function pushGo(url){
+  var q={}; try{ new URL(url,location.href).searchParams.forEach(function(v,k){q[k]=v;}); }catch(e){}
+  var g=q.go; if(!g)return;
+  if(g==='report')go('report');
+  else if(g==='faith')openFaith();
+  else if(g==='bell'){ go('dashboard'); toggleBell(); }
+  else if(g==='story'){ var i=-1; STORIES.forEach(function(x,j){ if(x.key===q.key)i=j; }); if(i>=0)openNotice(i,true); else go('dashboard'); }
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+}
+try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data&&ev.data.type==='pe-go')pushGo(ev.data.url); }); }catch(e){}
+(function(){ if(!/[?&]go=/.test(location.search))return; var u=location.href; (function wait(n){ if(window.BOOT&&document.getElementById('dBody')&&n>0&&(STORIES.length||n<40)){ pushGo(u); return; } if(n<60)setTimeout(function(){wait(n+1);},250); })(0); })();
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 9 Dec-d · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-09c'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -1649,7 +1766,7 @@ function renderDashboard(d){
   renderBell(d.problems);
   var o='';
   var hp=(typeof d.headlinePct==='number')?Math.max(0,Math.min(100,d.headlinePct)):pctOf(d.headline);
-  o+='<div id="dFaith">'+faithCardHtml()+'</div>';
+  o+='<div id="dFaith">'+faithCardHtml()+'</div><div id="dAlerts"></div>';
   o+='<div id="dStories"></div>';
   o+='<button class="full big" style="margin-bottom:12px" onclick="showView(\'report\')">Report today</button>';
   o+='<div class="grid2">'+stat('Done',d.done)+stat('Missed',d.missed)+stat('Days reported',d.daysReported)+stat('Strongest area',d.strongest)+'</div>';
@@ -1678,7 +1795,7 @@ function renderDashboard(d){
      '<p class="muted" style="margin:0">Nothing yet. Use Report → Extra achievement when you do something off-plan.</p>')+'</div>';
   o+='</details>';
   document.getElementById('dBody').innerHTML=o;
-  DASH=d; drawChartBox(); loadFaith();
+  DASH=d; drawChartBox(); loadFaith(); drawAlertCard(); if(!window.__pcLoaded){ window.__pcLoaded=1; loadPushConfig(); }
   drawHomeStories();
   renderToday();
 }
