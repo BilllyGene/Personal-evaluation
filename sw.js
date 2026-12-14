@@ -14,8 +14,11 @@
  *    is never stored and never shown over the good copy already on the phone.
  *  - Phone alerts: shows each alert from your sheet (Firebase), and a tap opens
  *    the app on the right screen.
+ * (14 Dec-c) The number on the app icon: each alert adds 1 (kept in a tiny store,
+ *    'pebadge'); opening the app clears it. "Everything due" and "No number" are
+ *    set by the app itself (More → Settings → Phone alerts).
  */
-var CACHE = 'pe-2026-12-14';
+var CACHE = 'pe-2026-12-14c', BADGE = 'pebadge';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
@@ -24,7 +27,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== BADGE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -75,8 +78,24 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { var j = e.data ? e.data.json() : {}; d = j.data || (j.notification ? { title: j.notification.title, body: j.notification.body } : j) || {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Personal Evaluation', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || './' }, tag: d.tag || ('pe-' + Date.now()) }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Personal Evaluation', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || './' }, tag: d.tag || ('pe-' + Date.now()) }),
+    countBadge()
+  ]));
 });
+// One more on the app icon, when the choice is "Each phone alert" (the default).
+function countBadge() {
+  if (!self.navigator || !self.navigator.setAppBadge) return Promise.resolve();
+  return caches.open(BADGE).then(function (c) {
+    return c.match('/__pe_badge').then(function (r) { return r ? r.json() : {}; }).catch(function () { return {}; }).then(function (b) {
+      var mode = b.mode || 'Each phone alert';
+      if (mode !== 'Each phone alert') return;
+      var n = (Number(b.n) || 0) + 1;
+      return c.put('/__pe_badge', new Response(JSON.stringify({ mode: mode, n: n }), { headers: { 'Content-Type': 'application/json' } }))
+        .then(function () { return self.navigator.setAppBadge(n); });
+    });
+  }).catch(function () {});
+}
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || './';
