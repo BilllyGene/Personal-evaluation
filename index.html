@@ -314,6 +314,10 @@
     .tmrow.tap:active{opacity:.6}
     .tmrow .tmd{font-size:12px;color:var(--muted);font-weight:500}
     .tmrow .tmset{font-size:12px;font-weight:700;color:var(--aqua);white-space:nowrap}
+    .calcard p{color:var(--sec);font-size:14px;margin:6px 0 10px;line-height:1.45}.calcard .acts{display:flex;gap:8px;flex-wrap:wrap}.calcard .acts>*{flex:1;margin:0;min-width:130px}
+    .calcard a.calgo{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:24px;background:var(--aqua);color:#04202c;font-weight:800;text-decoration:none;font-size:15px}
+    .calcard .calsteps{font-size:12.5px;color:var(--muted);line-height:1.5;margin:10px 2px 0}.calcard .calsteps b{color:var(--sec)}
+    .calcard .calmore{display:flex;gap:8px;margin-top:10px}.calcard .calmore button{flex:1;margin:0}
     .alwho{display:flex;gap:6px;margin:4px 0 6px}
     .alwho button{flex:1;margin:0;padding:10px 8px;font-size:13.5px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--sec);border:1px solid var(--line)}
     .alwho button.on{background:var(--aqua);color:#04202c;border-color:var(--aqua);font-weight:800}
@@ -855,7 +859,7 @@
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 14 Dec-f</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 17 Dec-a</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -920,6 +924,7 @@
   <div id="setM" class="modal-bg hidden" onclick="if(event.target===this)closeM('setM')"><div class="modal">
     <h2>Settings</h2><div id="storySet"></div>
     <h3 style="margin-top:22px">Phone alerts</h3><div id="alertSet"></div>
+    <h3 style="margin-top:22px" id="calHead">Phone calendar</h3><div id="calSet"></div>
     <h3 style="margin-top:22px">Put an area on hold</h3><div id="holdSet"></div>
     <button class="full" style="margin-top:16px" onclick="saveStorySettings(this)">Save settings</button>
     <div class="actions"><button class="secondary" onclick="closeM('setM')">Close</button></div>
@@ -1593,7 +1598,7 @@ function faithGuide(){
     '<p><b>Change the settings</b> in More \u2192 Settings, or on your sheet: CALC rows 41 to 43. The kind of each task is in Plan (open the task) or YEAR_PLAN column V.</p></details>';
 }
 /* ---- Settings: one place for every setting ---- */
-function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); drawAlertSettings(); }
+function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); drawAlertSettings(); drawCalSet(); }
 /* ===================================================================
  * (14 Dec) PHONE ALERTS: the "Turn on" card, the Settings part, and
  * opening the right screen when an alert is tapped (?go=…).
@@ -1651,7 +1656,7 @@ function drawAlertSettings(){
   var on=pushOnHere(), hrs=function(id,v){ return '<select id="'+id+'">'+Array.from({length:24},function(_,i){ var l=(i%12||12)+(i<12?' am':' pm'); return '<option value="'+i+'"'+(i===v?' selected':'')+'>'+l+'</option>'; }).join('')+'</select>'; };
   var app=!!(c.kinds&&c.kinds.times);
   e.innerHTML='<div class="stset"><label>This phone</label>'+(on?'<button class="secondary" onclick="pushThisPhone(false,this)">On · turn off</button>':'<button onclick="pushTurnOn(this)">Turn on</button>')+'</div>'+
-    '<div class="lab" style="margin-top:6px">Who reminds you at each task’s time?</div><div class="alwho" id="alWhoSeg"><button type="button" class="'+(app?'':'on')+'" onclick="alWho(false)">My phone’s Reminders</button><button type="button" class="'+(app?'on':'')+'" onclick="alWho(true)">This app</button></div>'+
+    '<div class="lab" style="margin-top:6px">Who reminds you at each task’s time?</div><div class="alwho" id="alWhoSeg"><button type="button" class="'+(app?'':'on')+'" onclick="alWho(false)">My phone</button><button type="button" class="'+(app?'on':'')+'" onclick="alWho(true)">This app</button></div>'+
     '<input type="checkbox" id="alTimes" data-k="times" hidden'+(app?' checked':'')+'><p class="muted" id="alWhoNote" style="font-size:12.5px;margin:0 2px 6px">'+h(remindWhoText(app))+'</p>'+
     '<button type="button" class="secondary small" style="margin:0 0 10px" onclick="closeM(\'setM\');openTimes()">⏰ See every task’s time</button>'+
     '<div class="stset"><label for="alMorn">Morning alerts at</label>'+hrs('alMorn',c.morning)+'</div>'+
@@ -1675,6 +1680,48 @@ function alertChoices(){
   var b=document.getElementById('alBadge'); if(b)o.badgeMode=b.value;
   return o;
 }
+/* (17 Dec) PHONE CALENDAR LINK (P01). A private link that puts your tasks, at their times, in your
+ * phone's own calendar, so it rings at each time even with no internet. The sheet makes the link
+ * (getCalLinkPE / setCalLinkPE in Code.gs). On GitHub the link is built on your data door link
+ * (kept on this phone); inside Google it uses the Apps Script link. */
+var CALL=null;
+function calBase(r){
+  if(window.PE_ON_GITHUB){ try{ var c=JSON.parse(localStorage.getItem('pe_api')||'null'); if(c&&c.url)return c.url; }catch(e){} }
+  return (r&&r.url)||'';
+}
+function calLinkOf(r){ var b=calBase(r); return b&&r&&r.code?b+'?ics='+encodeURIComponent(r.code):''; }
+function openCalSet(){ openSettings(); setTimeout(function(){ var x=document.getElementById('calHead'); if(x&&x.scrollIntoView)x.scrollIntoView({behavior:'smooth',block:'start'}); },150); }
+function drawCalSet(){
+  var e=document.getElementById('calSet'); if(!e)return;
+  if(!CALL){ e.innerHTML='<p class="muted" style="margin:0">Loading…</p>';
+    google.script.run.withFailureHandler(function(x){ e.innerHTML='<p class="muted" style="margin:0">'+h(x&&x.message?x.message:'Could not load.')+'</p>'; }).withSuccessHandler(function(r){ CALL=r||{}; drawCalSet(); }).getCalLinkPE(); return; }
+  var r=CALL, left=r.left||{}, out=[];
+  if(left.area)out.push(left.area+' in areas with no task alerts (Ministry: your Ahavah calendar link has those)');
+  if(left.noDay)out.push(left.noDay+' weekly or monthly with no set day');
+  var what='<p>Puts your tasks in your phone’s own calendar at their times, and it rings at each one, even with no internet. Your phone keeps the whole year, and picks up plan changes by itself every few hours.</p>'+
+    (r.timed!=null?'<p style="margin-top:-4px">'+h(r.timed+(r.timed===1?' task':' tasks')+' at a set time'+(r.allDay?' · '+r.allDay+' with no time (shown as all-day, no alert)':'')+'.'+(out.length?' Left out: '+out.join(', ')+'.':''))+'</p>':'');
+  if(!r.on){
+    e.innerHTML='<div class="card calcard">'+what+'<div class="acts"><button onclick="calDo(\'on\',this)">📅 Make my calendar link</button></div></div>';
+    return;
+  }
+  var link=calLinkOf(r);
+  if(!link){ e.innerHTML='<div class="card calcard">'+what+'<p>Open the app from your Home Screen icon to get the link.</p></div>'; return; }
+  var web=link.replace(/^https:/,'webcal:');
+  e.innerHTML='<div class="card calcard">'+what+
+    '<div class="acts"><a class="calgo" href="'+h(web)+'">📅 Add to my calendar</a><button class="secondary" onclick="calCopy()">Copy the link</button></div>'+
+    '<div class="calsteps"><b>iPhone:</b> tap Add to my calendar, then Subscribe. Then in Settings › Calendar › Accounts › Subscribed Calendars › Personal Evaluation, keep “Remove Alerts” off. If Add does nothing: Copy the link, then Settings › Calendar › Accounts › Add Account › Other › Add Subscribed Calendar, paste.<br>'+
+    '<b>Android:</b> Copy the link, open calendar.google.com on a browser › Other calendars › + › From URL, paste. Google refreshes added links slowly (up to a day).<br>'+
+    '<b>Once it works:</b> leave “Who reminds you” on My phone, and you can delete the same tasks from your phone Reminders so nothing rings twice.<br>'+
+    '<b>Keep the link private:</b> anyone with it can see your task names.</div>'+
+    '<div class="calmore"><button class="secondary small" onclick="calDo(\'new\',this)">Make a new link</button><button class="secondary small" onclick="calDo(\'off\',this)">Turn off</button></div></div>';
+}
+function calCopy(){ var l=calLinkOf(CALL); if(!l)return; try{ navigator.clipboard.writeText(l).then(function(){ alert('Link copied.'); },function(){ prompt('Copy this link:',l); }); }catch(e){ prompt('Copy this link:',l); } }
+function calDo(what,btn){
+  if(what==='new'&&!confirm('Make a new link? The old link stops working, so you add the new one to your calendar again.'))return;
+  if(what==='off'&&!confirm('Turn the calendar link off? Your phone’s calendar stops getting your tasks.'))return;
+  if(btn){ btn.disabled=true; btn.textContent='Working…'; }
+  google.script.run.withFailureHandler(function(x){ if(btn){ btn.disabled=false; } alert('Not done: '+(x&&x.message?x.message:x)); }).withSuccessHandler(function(r){ CALL=r||{}; drawCalSet(); }).setCalLinkPE(what);
+}
 /* (14 Dec-d) TOMORROW: every task due tomorrow, in time order, so you can get ready the evening before.
  * The evening alert "View your tasks for tomorrow" opens this. */
 function addDay(ymd,n){ var p=String(ymd).split('-'), d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -1682,7 +1729,7 @@ function taskTime(id,year){ var t=(PLAN&&PLAN.tasks||[]).filter(function(x){ ret
 /* (14 Dec-e) WHO REMINDS YOU AT EACH TASK'S TIME: your phone's Reminders, or this app. One switch in
  * More → Settings → Phone alerts. Saved with Save, kept in the Sheet's alert choices (kind 'times'). */
 function appRemindsTimes(){ return !!(PUSHC&&PUSHC.kinds&&PUSHC.kinds.times); }
-function remindWhoText(app){ return app?'This app alerts you at each task’s time (Ministry stays with your Ahavah app). Switch your phone Reminders off so nothing comes twice. Tomorrow’s list and the end-of-day check still come.':'Your phone Reminders remind you at each time. This app sends tomorrow’s list in the evening and the end-of-day check.'; }
+function remindWhoText(app){ return app?'This app alerts you at each task’s time (Ministry stays with your Ahavah app). Switch your phone Reminders and the Phone calendar link off so nothing comes twice. Tomorrow’s list and the end-of-day check still come.':'Your phone reminds you at each time: its Reminders, or your Phone calendar link (below). This app sends tomorrow’s list in the evening and the end-of-day check.'; }
 function alWho(app){
   var x=document.getElementById('alTimes'); if(x)x.checked=!!app;
   [].forEach.call(document.querySelectorAll('#alWhoSeg button'),function(b,i){ b.classList.toggle('on',(i===1)===!!app); });
@@ -1700,7 +1747,7 @@ function openTimes(){
   document.getElementById('tmTitle').textContent='Task times · '+y;
   document.getElementById('tmSub').textContent=timed.length+' of '+ts.length+' tasks have a time'+(none.length?' · '+none.length+' without':' · all set ✓');
   document.getElementById('tmList').innerHTML=(none.length?'<div class="tmhead">No time yet</div>'+none.map(row).join(''):'')+(timed.length?'<div class="tmhead">By time</div>'+timed.map(row).join(''):'');
-  document.getElementById('tmFoot').textContent='Who reminds you at these times: '+(appRemindsTimes()?'this app.':'your phone Reminders.')+' Switch in More → Settings → Phone alerts. Tap a task to change its time.';
+  document.getElementById('tmFoot').innerHTML=h('Who reminds you at these times: '+(appRemindsTimes()?'this app.':'your phone.')+' Switch in More → Settings → Phone alerts. Tap a task to change its time.')+'<button type="button" class="secondary small" style="display:block;margin:10px 0 0" onclick="closeM(\'tmM\');openCalSet()">📅 Put these in my phone’s calendar</button>';
   var alt=document.getElementById('tmAlt'); alt.textContent='Tomorrow'; alt.setAttribute('onclick',"closeM('tmM');openTomorrow()");
   document.getElementById('tmM').classList.remove('hidden');
 }
@@ -1782,7 +1829,7 @@ function endHold(btn){
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 14 Dec-f · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 17 Dec-a · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
