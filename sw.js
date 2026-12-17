@@ -17,8 +17,10 @@
  * (14 Dec-c) The number on the app icon: each alert adds 1 (kept in a tiny store,
  *    'pebadge'); opening the app clears it. "Everything due" and "No number" are
  *    set by the app itself (More → Settings → Phone alerts).
+ * (17 Dec) Cache version only: pe-2026-12-14c → pe-2026-12-17, so phones take the new screens
+ *    (phone calendar link, Apps Script and GitHub pages made the same).
  */
-var CACHE = 'pe-2026-12-14c', BADGE = 'pebadge';
+var CACHE = 'pe-2026-12-17', BADGE = 'pebadge';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
