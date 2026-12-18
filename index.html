@@ -1,10 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-app="pe">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Personal Evaluation</title>
   <meta name="theme-color" content="#071A26">
+  <script>
+  /* PERSONAL EVALUATION ONE FILE 2026-12-18
+     (18 Dec) LOOK: light or dark. Agreed for all three apps (look kit decision 3): the app follows
+     the phone's light or dark setting, and More -> Settings -> Look can fix it to Light or Dark.
+     The choice is kept on this phone ("peTheme"; Repair the app keeps it). Set here, before anything
+     is drawn, so the page never flashes the wrong colours. */
+  (function(){
+    var r=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+    function pick(){ try{ return localStorage.getItem('peTheme')||'match'; }catch(e){ return 'match'; } }
+    function apply(){
+      var c=pick(), t=c==='light'||c==='dark'?c:(mq&&mq.matches?'light':'dark');
+      r.setAttribute('data-theme',t); r.setAttribute('data-theme-pick',c);
+      var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='light'?'#EEF5F9':'#071A26');
+    }
+    window.PE_setTheme=function(c){ try{ if(c==='match')localStorage.removeItem('peTheme'); else localStorage.setItem('peTheme',c); }catch(e){} apply(); };
+    window.PE_themePick=pick;
+    if(mq){ if(mq.addEventListener)mq.addEventListener('change',apply); else if(mq.addListener)mq.addListener(apply); }
+    apply();
+  })();
+  </script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -752,6 +772,59 @@
     @keyframes flamePop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
     #streakTip{position:fixed;z-index:70;right:16px;top:calc(env(safe-area-inset-top,0px) + 92px);max-width:280px;background:var(--card);border:1px solid rgba(79,195,232,.2);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--sec);box-shadow:0 12px 30px rgba(0,0,0,.5)}
     #streakTip b{color:var(--text);font-size:16px}
+
+    /* ===================================================================
+     * KIT V2 (PE) START (18 Dec). Shared look kit v2, Personal Evaluation's own colours.
+     * Dark (above) stays the deep-ocean look. Light is the kit's PE light set:
+     * ground #EEF5F9, cards white, blue #156E91 (dark enough for text in sunlight).
+     * Story cards and printed pages keep their own colours on purpose.
+     * =================================================================== */
+    html[data-theme="light"]{
+      --bg:#EEF5F9; --card:#FFFFFF; --card2:#E3EEF4; --line:#CFE0EA; --line2:#B7CEDC; --field:#E3EEF4;
+      --text:#0A2230; --muted:#557080; --sec:#25424F; --ring:#8AA6B5;
+      --aqua:#156E91; --ink:#FFFFFF; --bar:#E3EEF4; --barline:#CFE0EA;
+      --bubble:#C8323A;
+      --red:#B4232C; --red-bg:#FBE6E8; --red-line:#E9B4B9;
+      --amber:#8A5A00; --amber-bg:#FBF1DC; --amber-line:#E6CD94;
+      color-scheme:light;
+    }
+    html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{color-scheme:light}
+    html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#6B8696}
+    html[data-theme="light"] button:focus-visible{outline-color:#0A2230}
+    html[data-theme="light"] .tag{background:#DCEEF6;color:#0D4F6B}
+    html[data-theme="light"] .tag.bad{background:#FBE6E8;color:#9B1C25}
+    html[data-theme="light"] .tag.warn{background:#FBF1DC;color:#7A4F00}
+    html[data-theme="light"] .note{color:#5A4300}
+    html[data-theme="light"] .alwho button,html[data-theme="light"] .alskip label{background:rgba(10,34,48,.05)}
+    html[data-theme="light"] .alwho button.on,html[data-theme="light"] .calcard a.calgo{color:#fff}
+    html[data-theme="light"] .alskip label.on{background:#DCEEF6;color:#0D4F6B}
+    html[data-theme="light"] .rprog-day .tight{color:#B4232C}
+    html[data-theme="light"] .rprog-day .free-t{color:#1F7A4D}
+    html[data-theme="light"] .nav{background:rgba(255,255,255,.86);border-color:rgba(21,110,145,.16);box-shadow:0 10px 28px rgba(10,34,48,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+    html[data-theme="light"] .nav button.on{background:rgba(21,110,145,.12)}
+    html[data-theme="light"] .notif{box-shadow:0 14px 34px rgba(10,34,48,.18);border-color:rgba(21,110,145,.16)}
+    html[data-theme="light"] #streakTip{box-shadow:0 12px 30px rgba(10,34,48,.18);border-color:rgba(21,110,145,.2)}
+    html[data-theme="light"] #backHint{box-shadow:0 6px 18px rgba(10,34,48,.18)}
+    html[data-theme="light"] .modal-bg{background:rgba(10,34,48,.45)}
+    html[data-theme="light"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23557080' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+    /* charts and rings: their colours are written into the drawing, so light mode re-points them */
+    html[data-theme="light"] svg.myline .grid{stroke:#CFE0EA} html[data-theme="light"] svg.myline .base{stroke:#B7CEDC}
+    html[data-theme="light"] svg.myline .lbl{fill:#557080} html[data-theme="light"] svg.myline .ln{stroke:#156E91}
+    html[data-theme="light"] svg.myline .dt{fill:#156E91;stroke:#fff} html[data-theme="light"] svg.myline .ll{stroke:#8AA6B5}
+    html[data-theme="light"] svg.myline .ld{fill:#8AA6B5} html[data-theme="light"] svg.myline .num{fill:#0A2230;stroke:#fff}
+    html[data-theme="light"] .screen [stroke="#1D4257"],html[data-theme="light"] .modal [stroke="#1D4257"]{stroke:#CFE0EA}
+    html[data-theme="light"] .screen [stroke="#2E5A73"],html[data-theme="light"] .modal [stroke="#2E5A73"]{stroke:#B7CEDC}
+    html[data-theme="light"] .screen [stroke="#4FC3E8"],html[data-theme="light"] .modal [stroke="#4FC3E8"]{stroke:#156E91}
+    html[data-theme="light"] .screen [fill="#4FC3E8"],html[data-theme="light"] .modal [fill="#4FC3E8"]{fill:#156E91}
+    html[data-theme="light"] .screen [stroke="#0E2836"],html[data-theme="light"] .modal [stroke="#0E2836"]{stroke:#fff}
+    html[data-theme="light"] .screen [fill="#E6F3FA"],html[data-theme="light"] .modal [fill="#E6F3FA"]{fill:#0A2230}
+    html[data-theme="light"] .screen [fill="#7F98A6"],html[data-theme="light"] .screen [fill="#9FBBCB"],html[data-theme="light"] .screen [fill="#6F8A99"]{fill:#557080}
+    html[data-theme="light"] .screen [fill="#8FA9B8"]{fill:#8AA6B5} html[data-theme="light"] .screen [stroke="#8FA9B8"]{stroke:#8AA6B5}
+    /* This app card */
+    .appinfo .row2{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+    .appinfo .row2:last-child{border-bottom:none} .appinfo .row2 span{color:var(--muted)} .appinfo .row2 b{text-align:right;overflow-wrap:anywhere}
+    .lookseg button.on{background:var(--aqua);color:var(--ink)}
+    /* KIT V2 (PE) END */
   </style>
 </head>
 <body>
@@ -856,10 +929,11 @@
       <div id="shareBox" class="card hidden"></div>
       <button onclick="renameApp()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="tx">App name<small>Change the name shown at the top</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="if(BOOT&&BOOT.sheetUrl)window.open(BOOT.sheetUrl,'_blank')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><span class="tx">Open my sheet<small>Your Google Sheet, in a new tab</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button onclick="openAppInfo()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg></span><span class="tx">This app<small>Which version, where it opened from, last check and backup</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="muted" style="margin:14px 4px">Problems to fix are under the bell at the top of every screen.</p>
-    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 17 Dec-a</p>
+    <p class="muted" id="verLine" style="margin:4px 4px;font-size:12.5px">Screen version: 18 Dec</p>
     <p class="muted hidden" id="ghLine" style="margin:4px 4px;font-size:12.5px">Opened from GitHub. <a href="#" onclick="if(confirm('Disconnect this phone? You will need the data door link and the key again.'))PE_forgetPhone();return false">Disconnect this phone</a></p>
   </div>
 
@@ -922,12 +996,16 @@
     <div class="actions"><button class="secondary" onclick="closeM('storiesM')">Close</button></div>
   </div></div>
   <div id="setM" class="modal-bg hidden" onclick="if(event.target===this)closeM('setM')"><div class="modal">
-    <h2>Settings</h2><div id="storySet"></div>
+    <h2>Settings</h2><h3 style="margin-top:6px">Look</h3><div id="lookSet"></div><div id="storySet"></div>
     <h3 style="margin-top:22px">Phone alerts</h3><div id="alertSet"></div>
     <h3 style="margin-top:22px" id="calHead">Phone calendar</h3><div id="calSet"></div>
     <h3 style="margin-top:22px">Put an area on hold</h3><div id="holdSet"></div>
     <button class="full" style="margin-top:16px" onclick="saveStorySettings(this)">Save settings</button>
     <div class="actions"><button class="secondary" onclick="closeM('setM')">Close</button></div>
+  </div></div>
+  <div id="appM" class="modal-bg hidden" onclick="if(event.target===this)closeM('appM')"><div class="modal">
+    <h2>This app</h2><div id="appInfoBody" class="card appinfo"><p class="muted">Reading…</p></div>
+    <div class="actions"><button class="secondary" onclick="closeM('appM')">Close</button></div>
   </div></div>
   <div id="story" class="story hidden" role="dialog" aria-modal="true" aria-label="Story"></div>
   <div id="allDone" class="alldone hidden" aria-live="polite"><span>🔥</span><b>All done for today</b></div>
@@ -1598,7 +1676,7 @@ function faithGuide(){
     '<p><b>Change the settings</b> in More \u2192 Settings, or on your sheet: CALC rows 41 to 43. The kind of each task is in Plan (open the task) or YEAR_PLAN column V.</p></details>';
 }
 /* ---- Settings: one place for every setting ---- */
-function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawStorySettings(); drawAlertSettings(); drawCalSet(); }
+function openSettings(){ document.getElementById('setM').classList.remove('hidden'); drawLookSet(); drawStorySettings(); drawAlertSettings(); drawCalSet(); }
 /* ===================================================================
  * (14 Dec) PHONE ALERTS: the "Turn on" card, the Settings part, and
  * opening the right screen when an alert is tapped (?go=…).
@@ -1829,7 +1907,7 @@ function endHold(btn){
 }
 window.PE_READY=true;
 if(window.PE_ON_GITHUB){ var gl=document.getElementById('ghLine'); if(gl)gl.classList.remove('hidden'); }
-setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 17 Dec-a · Sheet code: '+BOOT.build+(BOOT.build==='personal-v2026-12-14d'?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
+setInterval(function(){ var v=document.getElementById('verLine'); if(v&&BOOT&&BOOT.build)v.textContent='Screen version: 18 Dec · Sheet code: '+BOOT.build+(BOOT.build===PE_EXPECT_BUILD?' ✓ up to date':' – old, paste the new Code.gs and deploy'); },2000);
 /*
  * Opening the app goes straight to Report, because that is what you come to do.
  * 1. The last plan kept on this phone shows Report at once.
@@ -3459,6 +3537,52 @@ function nyDone(){
 }
 
 function unretire(row){run().withSuccessHandler(function(r){if(r&&r.error){alert(r.error);return;}renderPlan(r);refreshDashboardQuietly();}).unretireTask(row);}
+
+/* ===================================================================
+ * 18 Dec: PE's own version of the shared board items.
+ *  - Look: Match phone / Light / Dark (look kit decision 3).
+ *  - This app card (board T01): build, where it opened from, the last
+ *    check before deploying, and the weekly backup.
+ * =================================================================== */
+var PE_PAGE='PERSONAL EVALUATION ONE FILE 2026-12-18', PE_EXPECT_BUILD='personal-v2026-12-18';
+function drawLookSet(){
+  var e=document.getElementById('lookSet'); if(!e)return;
+  var c=window.PE_themePick?PE_themePick():'match';
+  e.innerHTML='<div class="seg lookseg" role="group" aria-label="Look">'+[['match','Match phone'],['light','Light'],['dark','Dark']].map(function(x){
+    return '<button type="button" class="'+(c===x[0]?'on':'')+'" onclick="PE_setTheme(\''+x[0]+'\');drawLookSet()">'+x[1]+'</button>'; }).join('')+'</div>'+
+    '<p class="muted" style="font-size:13px;margin:6px 2px 0">Match phone follows your phone\u2019s light or dark setting. Kept on this phone.</p>';
+}
+function peWhen(iso){ if(!iso)return 'never'; var d=new Date(iso); if(isNaN(d))return iso; return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+function peSwCache(){ return fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=/var CACHE = '([^']+)'/.exec(t); return m?m[1]:'?'; }).catch(function(){ return '?'; }); }
+function openAppInfo(){
+  document.getElementById('appM').classList.remove('hidden');
+  var b=document.getElementById('appInfoBody'), gh=!!window.PE_ON_GITHUB;
+  function row(k,v){ return '<div class="row2"><span>'+h(k)+'</span><b>'+h(v)+'</b></div>'; }
+  function draw(i,sw){
+    var doorEnd=''; try{ var c=JSON.parse(localStorage.getItem('pe_api')||'null')||{}; var m=/\/s\/([^/]+)\//.exec(c.url||''); doorEnd=m?'…'+m[1].slice(-8):''; }catch(e){}
+    var lc=i&&i.lastCheck;
+    b.innerHTML=row('App','Personal Evaluation')+
+      row('Opened from',gh?'GitHub ('+location.host+location.pathname+')':'Apps Script')+
+      row('Screen version',PE_PAGE.replace('PERSONAL EVALUATION ONE FILE ',''))+
+      row('Sheet code',(i&&i.build)||(BOOT&&BOOT.build)||'?')+(i&&i.build&&i.build!==PE_EXPECT_BUILD?row('Match','No: paste the new Code.gs and deploy'):row('Match','Yes'))+
+      (gh?row('Phone copy (sw.js)',sw||'?'):'')+
+      (gh&&doorEnd?row('Data door link ends',doorEnd):'')+
+      (i?row('Sheet',i.sheet)+row('Time zone',i.timeZone)+row('Data door key',i.keySet?'Set':'Not set'):'')+
+      (i?row('Last check before deploying',lc?(peWhen(lc.at)+(lc.ok?' · ready':' · '+lc.problems+' to fix')):'not run yet'):'')+
+      (i?row('Weekly backup',(i.backupOn?'On':'Off')+(i.backupLast?' · last '+peWhen(i.backupLast):'')):'')+
+      (i?'':row('Server details','Paste the 18 Dec Code.gs and deploy to see these'));
+  }
+  b.innerHTML='<p class="muted">Reading…</p>';
+  Promise.all([new Promise(function(res){ try{ google.script.run.withFailureHandler(function(){res(null);}).withSuccessHandler(res).appInfoPE(); }catch(e){ res(null); } }), gh?peSwCache():Promise.resolve('')])
+    .then(function(a){ draw(a[0],a[1]); });
+}
+/* On GitHub, tell the sheet once a day where this page lives, so its pre-deploy check can compare the two copies. */
+(function(){
+  if(!window.PE_ON_GITHUB)return;
+  var today=new Date().toISOString().slice(0,10);
+  try{ if(localStorage.getItem('peGhNoted')===today)return; }catch(e){}
+  setTimeout(function(){ try{ google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(r){ if(r&&r.ok)try{ localStorage.setItem('peGhNoted',today); }catch(e){} }).noteGithubPagePE(location.origin+location.pathname); }catch(e){} },8000);
+})();
 </script>
 </body>
 </html>
