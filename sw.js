@@ -20,8 +20,9 @@
  * (17 Dec) Cache version only: pe-2026-12-14c → pe-2026-12-17, so phones take the new screens
  * (18 Dec) Cache version only: pe-2026-12-17 → pe-2026-12-18 (light look, This app card).
  *    (phone calendar link, Apps Script and GitHub pages made the same).
+ * (19 Dec) Cache version only: pe-2026-12-18 → pe-2026-12-19 (Home in Ahavah's pattern, review, report).
  */
-var CACHE = 'pe-2026-12-18', BADGE = 'pebadge';
+var CACHE = 'pe-2026-12-19', BADGE = 'pebadge';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
