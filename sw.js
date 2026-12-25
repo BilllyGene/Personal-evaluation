@@ -22,9 +22,8 @@
  *    (phone calendar link, Apps Script and GitHub pages made the same).
  * (20 Dec) Cache version only: pe-2026-12-18 -> pe-2026-12-20 (back to the 18 Dec screens, Tomorrow card always shows).
  * (22 Dec) Cache version only: pe-2026-12-20 -> pe-2026-12-22 (draft 4 look: Home Today | My year, Q4 review).
- * (22 Dec b) Clears only its own pe- caches, so the trade journal on the same GitHub address keeps its offline copy.
  */
-var CACHE = 'pe-2026-12-22', BADGE = 'pebadge';
+var CACHE = 'pe-2026-12-24-sheet', BADGE = 'pebadge';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
@@ -33,7 +32,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('pe-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== BADGE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
