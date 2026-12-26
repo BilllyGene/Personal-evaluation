@@ -41,6 +41,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;                                     // saves and data: never touched
   var mine = url.origin === self.location.origin;
   var fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (/main-copy\.txt$/.test(url.pathname)) return;                     // the main-copy switch always comes fresh from GitHub
   if (!mine && !fonts) return;                                          // Google Apps Script: never touched
 
   // Fonts and icons hardly change: the stored copy is fine.
