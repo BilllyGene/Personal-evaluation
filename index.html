@@ -1118,6 +1118,7 @@
       <div id="shareBox" class="card hidden"></div>
       <button onclick="renameApp()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="tx">App name<small>Change the name shown at the top</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="if(BOOT&&BOOT.sheetUrl)window.open(BOOT.sheetUrl,'_blank')"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><span class="tx">Open my sheet<small>Your Google Sheet, in a new tab</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button onclick="XC.open()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>Copy with Excel</button>
       <button onclick="openAppInfo()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg></span><span class="tx">This app<small>Which version, where it opened from, last check and backup</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button onclick="refreshAll()"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/></svg></span><span class="tx">Refresh<small>Read everything fresh from your sheet</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -3735,7 +3736,7 @@ function unretire(row){run().withSuccessHandler(function(r){if(r&&r.error){alert
  *  - This app card (board T01): build, where it opened from, the last
  *    check before deploying, and the weekly backup.
  * =================================================================== */
-var PE_PAGE='PERSONAL EVALUATION ONE FILE 2026-12-24 SHEET', PE_EXPECT_BUILD='personal-v2026-12-24-sheet';
+var PE_PAGE='PERSONAL EVALUATION ONE FILE 2026-12-26 EXCEL', PE_EXPECT_BUILD='personal-v2026-12-24-sheet';
 function drawLookSet(){
   var e=document.getElementById('lookSet'); if(!e)return;
   var c=window.PE_themePick?PE_themePick():'match';
@@ -4605,5 +4606,110 @@ renderDashboard=function(d){
 };
 </script>
 
+<style>
+#xc{position:fixed;inset:0;z-index:99990;overflow:auto;background:var(--xcb,#fff);color:var(--xct,#1b1b1b);font:16px/1.45 inherit;font-family:inherit;padding:calc(env(safe-area-inset-top) + 14px) 16px 40px}
+#xc .w{max-width:520px;margin:0 auto}#xc h2{font-size:1.35rem;margin:0;font-weight:700}#xc .hd{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+#xc button,#xc .b{font:inherit;font-weight:600;min-height:46px;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;padding:10px 16px;cursor:pointer;display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box}
+#xc .hd button{width:46px;padding:0;flex:none}#xc .p{background:var(--xca,#0b6b4f);color:var(--xco,#fff);border-color:transparent}#xc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#xc small{display:block;opacity:.72;font-size:.86rem;margin:6px 0 0}#xc .st{border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);padding:16px 0}#xc .st>b{display:block;margin-bottom:8px}
+#xc [hidden]{display:none!important}
+#xc .m{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--xca,#0b6b4f) 14%,transparent);margin-top:10px;white-space:pre-line}#xc input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<script>
+// =====================================================================================================
+// COPY WITH EXCEL · 26 Dec 2026 (server: end of Code.gs). Reads and writes the .xlsx here in the page:
+// only the record tabs inside the file are touched, so formulas, dashboards and the Microsoft Form link stay as they are.
+// The main copy is set here, in the Sheet's "Copy with Excel" tab, or on GitHub in main-copy.txt (google, excel, or app = follow the app).
+// =====================================================================================================
+var XC=(function(){
+  var CFG={call:function(f){var a=[''].concat([].slice.call(arguments,1));return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(no)[f].apply(null,a)})},after:function(){location.reload()},url:"https://onedrive.live.com/personal/c7eb9667a1cd0842/_layouts/15/doc.aspx?resid=335bfe93-3b28-471d-8d89-c5dd97f4c509&cid=c7eb9667a1cd0842&action=edit",file:"PERSONAL EVALUATION.xlsx",ac:"#1f5a8f"}, st={}, NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var U=function(b,o){return b[o]|b[o+1]<<8}, L=function(b,o){return (b[o]|b[o+1]<<8|b[o+2]<<16|b[o+3]<<24)>>>0};
+  var pipe=function(u8,s){return new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer().then(function(a){return new Uint8Array(a)})};
+  var T=null; function crc(b){if(!T){T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}}var r=~0;for(var i=0;i<b.length;i++)r=T[(r^b[i])&255]^(r>>>8);return (~r)>>>0}
+  function unzip(b){var e=b.length-22;while(e>=0&&L(b,e)!==0x06054b50)e--;if(e<0)throw new Error('That is not an Excel file.');var n=U(b,e+10),o=L(b,e+16),F=[];for(var i=0;i<n;i++){var nl=U(b,o+28),x=U(b,o+30),c=U(b,o+32),h=L(b,o+42),nm=new TextDecoder().decode(b.subarray(o+46,o+46+nl)),d=h+30+U(b,h+26)+U(b,h+28),cs=L(b,o+20);F.push({n:nm,m:U(b,o+10),crc:L(b,o+16),cs:cs,us:L(b,o+24),d:b.subarray(d,d+cs)});o+=46+nl+x+c}return F}
+  function text(f){return f.t!=null?Promise.resolve(f.t):(f.m?pipe(f.d,new DecompressionStream('deflate-raw')):Promise.resolve(f.d)).then(function(u){return new TextDecoder().decode(u)})}
+  function put(f,s){var u=new TextEncoder().encode(s);f.t=s;f.crc=crc(u);f.us=u.length;f.m=8;return pipe(u,new CompressionStream('deflate-raw')).then(function(z){f.d=z;f.cs=z.length})}
+  function zip(F){var P=[],C=[],o=0,w=function(a){var u=new Uint8Array(a.reduce(function(s,x){return s+x[1]},0)),p=0;a.forEach(function(x){for(var i=0;i<x[1];i++)u[p++]=Math.floor(x[0]/Math.pow(256,i))&255});return u};
+    F.forEach(function(f){var n=new TextEncoder().encode(f.n),h=w([[0x04034b50,4],[20,2],[2048,2],[f.m,2],[0,2],[33,2],[f.crc,4],[f.cs,4],[f.us,4],[n.length,2],[0,2]]);P.push(h,n,f.d);C.push(w([[0x02014b50,4],[20,2],[20,2],[2048,2],[f.m,2],[0,2],[33,2],[f.crc,4],[f.cs,4],[f.us,4],[n.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[o,4]]),n);o+=h.length+n.length+f.d.length});
+    var cl=C.reduce(function(s,x){return s+x.length},0);return new Blob(P.concat(C,[w([[0x06054b50,4],[0,2],[0,2],[F.length,2],[F.length,2],[cl,4],[o,4],[0,2]])]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  var cn=function(r){var n=0;for(var i=0;i<r.length;i++){var c=r.charCodeAt(i);if(c<65)break;n=n*26+c-64}return n-1}, cl=function(n){var s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
+  var N=function(x){return '#'+(Math.floor(x*86400+0.05)/86400).toFixed(5)};   // whole seconds, so a time matches on both sides
+  function norm(v){if(v==null||v==='')return '';if(typeof v==='object')return v.f?'\u0001':N(v.d);if(v===true||v===false)return String(v).toUpperCase();var s=String(v).trim().replace(/\r\n/g,'\n'),m;
+    if((m=s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?/))&&s.length<25)return N(Date.UTC(+m[1],m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0)/864e5+25569);
+    if(/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(s)&&!/^0\d/.test(s))return N(+s);return s.toUpperCase()==='TRUE'||s.toUpperCase()==='FALSE'?s.toUpperCase():s}
+  function book(b){   // the parts of the workbook we need
+    var F=unzip(b),by={};F.forEach(function(f){by[f.n]=f});if(!by['xl/workbook.xml'])throw new Error('That is not an Excel workbook.');
+    return Promise.all([text(by['xl/workbook.xml']),text(by['xl/_rels/workbook.xml.rels']),by['xl/sharedStrings.xml']?text(by['xl/sharedStrings.xml']):'']).then(function(t){
+      var X=function(s){return new DOMParser().parseFromString(s,'application/xml')},rel={},sh={},ss=[];
+      [].forEach.call(X(t[1]).getElementsByTagName('*'),function(r){if(r.localName==='Relationship')rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')});
+      [].forEach.call(X(t[0]).getElementsByTagNameNS(NS,'sheet'),function(s){sh[s.getAttribute('name')]=by[rel[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]]});
+      if(t[2])[].forEach.call(X(t[2]).getElementsByTagNameNS(NS,'si'),function(s){ss.push([].map.call(s.getElementsByTagNameNS(NS,'t'),function(x){return x.parentNode.localName==='rPh'?'':x.textContent}).join(''))});
+      return {F:F,by:by,sh:sh,ss:ss,wb:t[0],X:X}})}
+  function sheet(B,name,hr){var f=B.sh[name];if(!f)return Promise.resolve(null);return text(f).then(function(t){var D=B.X(t),G={f:f,D:D,sd:D.getElementsByTagNameNS(NS,'sheetData')[0],rows:{},head:[],data:[]};
+    [].forEach.call(G.sd.children,function(r){var R={el:r,c:{}};[].forEach.call(r.children,function(c){var i=cn(c.getAttribute('r')||''),ty=c.getAttribute('t'),v=null,q=c.getElementsByTagNameNS(NS,'v')[0],hasF=!!c.getElementsByTagNameNS(NS,'f')[0];
+        if(ty==='inlineStr')v=[].map.call(c.getElementsByTagNameNS(NS,'t'),function(x){return x.textContent}).join('');else if(q&&q.textContent!==''){v=q.textContent;v=ty==='s'?B.ss[+v]:ty==='b'?v==='1':ty==='str'||ty==='e'?v:+v}
+        R.c[i]={el:c,v:v,f:hasF}});G.rows[+r.getAttribute('r')]=R});
+    var H=G.rows[hr]||{c:{}};Object.keys(H.c).forEach(function(i){G.head[i]=String(H.c[i].v==null?'':H.c[i].v).trim()});G.hr=hr;return G})}
+  function hrOf(B,name,h){return typeof h==='number'?Promise.resolve(h):sheet(B,name,1).then(function(G){return G?+(Object.keys(G.rows).filter(function(r){var c=G.rows[r].c;return Object.keys(c).some(function(i){return c[i].v===h})})[0]||1):1})}
+  function cell(G,r,c,v){var R=G.rows[r];if(!R){var el=G.D.createElementNS(NS,'row');el.setAttribute('r',r);var nx=null;Object.keys(G.rows).map(Number).sort(function(a,b){return a-b}).some(function(k){if(k>r){nx=G.rows[k].el;return true}});G.sd.insertBefore(el,nx);R=G.rows[r]={el:el,c:{}}}
+    var C=R.c[c];if(!C){var e=G.D.createElementNS(NS,'c');e.setAttribute('r',cl(c)+r);var a=null;Object.keys(R.c).map(Number).sort(function(x,y){return x-y}).some(function(k){if(k>c){a=R.c[k].el;return true}});R.el.insertBefore(e,a);C=R.c[c]={el:e}}
+    var E=C.el,up=(G.rows[G.hr+1]||{c:{}}).c[c];while(E.firstChild)E.removeChild(E.firstChild);E.removeAttribute('t');if(!E.getAttribute('s')&&up&&up.el.getAttribute('s'))E.setAttribute('s',up.el.getAttribute('s'));
+    if(v===''||v==null)return;var mk=function(n,x){var q=G.D.createElementNS(NS,n);if(x!=null)q.textContent=x;return q};
+    if(typeof v==='object')E.appendChild(mk('v',v.d));else if(typeof v==='number')E.appendChild(mk('v',v));else if(typeof v==='boolean'){E.setAttribute('t','b');E.appendChild(mk('v',v?1:0))}
+    else{E.setAttribute('t','inlineStr');var is=mk('is'),t=mk('t',String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''));t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');is.appendChild(t);E.appendChild(is)}}
+  // what goes where
+  // a day column matches by the day: one side may keep the same date at midday
+  function V(c,v){var s=norm(v);return c.day&&/^#\d/.test(s)?'#'+Math.floor(+s.slice(1)+1e-6):s}
+  var D=function(c,v){return c.day&&v&&v.d!=null?{d:Math.floor(v.d+1e-6)}:v};
+  function plan(B,g){var P={add:{},set:{},ms:[],xadd:[],xset:[],G:{}},n={fromExcel:0,fromGoogle:0,differ:0,answers:0},S=g.spec,seq=Promise.resolve(),msT={};
+    if(S.ms)seq=seq.then(function(){return sheet(B,S.ms,1)}).then(function(G){if(!G)return;var iT=G.head.indexOf('Completion time'),iN=G.head.indexOf('Name');Object.keys(G.rows).map(Number).sort(function(a,b){return a-b}).forEach(function(r){if(r<2)return;var R=G.rows[r].c,when=R[iT]&&R[iT].v;if(!(when>1))return;var tag=norm({d:when});msT[tag]=1;
+        var pairs=[];for(var c=iN+1;c<G.head.length;c++){var h=G.head[c];if(h)pairs.push([h,R[c]&&R[c].v!=null?R[c].v:''])}var key='ms '+tag.slice(1)+' '+crc(new TextEncoder().encode(JSON.stringify(pairs))).toString(36);if(g.done[key]!==undefined)return;P.ms.push({key:key,when:when,pairs:pairs});n.answers++})});
+    var made={};Object.keys(g.done).forEach(function(k){String(g.done[k]).split(',').forEach(function(x){made[x.trim()]=1})});
+    S.tabs.forEach(function(s){seq=seq.then(function(){return g.tabs[s.t]?hrOf(B,s.t,s.r||1).then(function(h){return sheet(B,s.t,h)}):null}).then(function(G){if(!G)return;P.G[s.t]=G;var t=g.tabs[s.t],K=function(h){return String(h||'').toLowerCase().replace(/\s+/g,' ').trim()},cols=[];
+      t.head.forEach(function(h,i){if(!h||/worked out/i.test(h)||(s.no||[]).indexOf(h)>=0)return;var j=-1;G.head.some(function(x,q){if(K(x)===K(h)&&!cols.some(function(c){return c.x===q})){j=q;return true}});if(j>=0)cols.push({g:i,x:j,h:h,day:/date|from$|expiry|until|openedon|as at|birth/i.test(h)&&!/time|stamp/i.test(h)})});
+      if(!cols.length)return;var kc=s.k?cols.filter(function(c){return s.k.indexOf(c.h)>=0}):cols;if(s.k&&kc.length!==s.k.length)return;
+      var gk=function(r){return kc.map(function(c){return V(c,r[c.g]).replace('\u0001','')}).join('|')},xk=function(R){return kc.map(function(c){return R[c.x]&&!(R[c.x].f&&!s.k)?V(c,R[c.x].v):''}).join('|')},bare=function(k){return !k.replace(/[|\u0001]/g,'')};
+      var gi={},gl=[],xi={},xl=[],last=G.hr;t.rows.forEach(function(r,i){var k=gk(r),any=cols.some(function(c){return V(c,r[c.g])!==''});if(!any)return;if(s.need&&norm(r[t.head.indexOf(s.need)])==='')return;var o={i:i,r:r,k:k};if(bare(k)||(s.k&&norm(r[kc[0].g])===''))gl.push(o);else{(gi[k]=gi[k]||[]).push(o)}});
+      Object.keys(G.rows).map(Number).sort(function(a,b){return a-b}).forEach(function(r){if(r<=G.hr)return;var R=G.rows[r].c,any=cols.some(function(c){return R[c.x]&&!R[c.x].f&&V(c,R[c.x].v)!==''});if(!any)return;last=r;if(s.need&&norm((R[G.head.indexOf(s.need)]||{}).v)==='')return;var k=xk(R),o={i:r,R:R,k:k};if(bare(k)||(s.k&&norm((R[kc[0].x]||{}).v)===''))xl.push(o);else{(xi[k]=xi[k]||[]).push(o)}});
+      var toG=[],setG=[],nx=last+1,row=function(R){var a=t.head.map(function(){return ''});cols.forEach(function(c){var q=R[c.x];if(q&&!q.f&&q.v!=null){var gv=t.rows.length&&t.rows.some(function(z){return z[c.g]&&z[c.g].d!=null}),d=typeof q.v==='number'&&(gv||/date|enteredat|voidedat|savedat|timestamp|time$|^born$|^died$/i.test(c.h))&&q.v>20000&&q.v<80000;a[c.g]=d?{d:q.v}:q.v}});return a};
+      var addX=function(r){cols.forEach(function(c){var v=r[c.g];if(v===''||v==null||(typeof v==='object'&&v.f))return;P.xadd.push([s.t,nx,c.x,D(c,v)])});nx++;n.fromGoogle++};
+      var same=function(r,R){return cols.every(function(c){var q=R[c.x],a=V(c,r[c.g]),b=q&&!q.f?V(c,q.v):'';return b===''||a===b})};   // a typed line that the other side already holds, perhaps with more filled in
+      Object.keys(xi).forEach(function(k){var a=xi[k],b=gi[k]||[];if(!s.k){for(var i=b.length;i<a.length;i++){toG.push(row(a[i].R));n.fromExcel++}return}
+        a.forEach(function(A,q){if(!b[q]){toG.push(row(A.R));n.fromExcel++;return}
+        var ch={},xc=[],R=A.R,r=b[q].r;cols.forEach(function(c){var q=R[c.x];if(q&&q.f)return;var x=q?V(c,q.v):'',y=V(c,r[c.g]);if(x===y||y==='\u0001')return;if(g.main==='excel'){var rr=row(R);ch[c.g]=rr[c.g]}else xc.push([s.t,A.i,c.x,D(c,r[c.g])])});
+        if(Object.keys(ch).length){setG.push({r:b[q].i,v:ch});n.differ++}if(xc.length){P.xset=P.xset.concat(xc);n.differ++}})});
+      Object.keys(gi).forEach(function(k){var b=gi[k],a=xi[k]||[];if(!s.k){for(var i=a.length;i<b.length;i++)if(!(s.time&&msT[norm(b[i].r[t.head.indexOf(s.time)])]))addX(b[i].r);return}
+        b.slice(a.length).forEach(function(q){if(made[String(q.r[kc[0].g])]||(s.time&&msT[norm(q.r[t.head.indexOf(s.time)])]))return;addX(q.r)})});
+      if(s.k){xl.forEach(function(o){if(t.rows.some(function(r){return same(r,o.R)}))return;toG.push(row(o.R));n.fromExcel++});
+        var used={};gl.forEach(function(o){var hit=Object.keys(G.rows).some(function(q){if(q<=G.hr||used[q])return false;var ok=cols.every(function(c){var x=G.rows[q].c[c.x],b=V(c,o.r[c.g]);return b===''||b==='\u0001'||(x&&V(c,x.v)===b)});if(ok)used[q]=1;return ok});if(!hit)addX(o.r)})}
+      if(toG.length)P.add[s.t]=toG;if(setG.length)P.set[s.t]=setG})});
+    return seq.then(function(){P.n=n;return P})}
+  function build(B,P){P.xset.concat(P.xadd).forEach(function(e){cell(P.G[e[0]],e[1],e[2],e[3])});var hit={},w=[];P.xset.concat(P.xadd).forEach(function(e){hit[e[0]]=1});
+    Object.keys(hit).forEach(function(k){w.push(put(P.G[k].f,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(P.G[k].D.documentElement)))});
+    var wb=B.wb.replace(/<calcPr[^>]*\/>|<calcPr[^>]*>[\s\S]*?<\/calcPr>/,'<calcPr calcId="191029" fullCalcOnLoad="1"/>');w.push(put(B.by['xl/workbook.xml'],wb));
+    if(B.by['xl/calcChain.xml']){B.F=B.F.filter(function(f){return f.n!=='xl/calcChain.xml'});[['[Content_Types].xml',/<Override[^>]*calcChain[^>]*\/>/],['xl/_rels/workbook.xml.rels',/<Relationship [^>]*calcChain[^>]*\/>/]].forEach(function(q){w.push(text(B.by[q[0]]).then(function(t){return put(B.by[q[0]],t.replace(q[1],''))}))})}
+    return Promise.all(w).then(function(){return zip(B.F)})}
+  // the screen
+  var srv=function(){return CFG.call.apply(null,arguments)}, $=function(q){return document.querySelector('#xc '+q)}, say=function(t){var e=$('#xcm');if(e){e.textContent=t;e.hidden=!t}};
+  function gh(){return window.__IN_GAS||/google/.test(location.hostname)?Promise.resolve('app'):fetch('main-copy.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'app'}).then(function(t){t=(t.match(/^\s*(google|excel|app)\b/im)||[])[1];return (t||'app').toLowerCase()}).catch(function(){return 'app'})}
+  function draw(){var e=document.getElementById('xc');if(!e){e=document.createElement('div');e.id='xc';e.setAttribute('role','dialog');e.setAttribute('aria-label','Copy with Excel');document.body.appendChild(e);var c=getComputedStyle(document.body);e.style.setProperty('--xcb',CFG.bg||(/rgba\(.*, 0\)|transparent/.test(c.backgroundColor)?'#fff':c.backgroundColor));e.style.setProperty('--xct',c.color);if(CFG.ac)e.style.setProperty('--xca',CFG.ac);if(CFG.on)e.style.setProperty('--xco',CFG.on)}
+    var m=st.main,x=st.gh&&st.gh!=='app';
+    e.innerHTML='<div class="w"><div class="hd"><button type="button" id="xcx" aria-label="Close">←</button><h2>Copy with Excel</h2></div><b>Which one is the main copy?</b><div class="two" style="margin-top:8px"><button type="button" data-m="google" aria-pressed="'+(m==='google')+'" class="'+(m==='google'?'p':'')+'">Google Sheet</button><button type="button" data-m="excel" aria-pressed="'+(m==='excel')+'" class="'+(m==='excel'?'p':'')+'">Excel</button></div><small>'+(m?(x?'Set on GitHub (main-copy.txt). Put the word app there to choose here.':'If the two disagree, '+(m==='excel'?'Excel':'Google')+' wins.'):'Reading…')+'</small>'+
+      '<div class="st" style="margin-top:16px"><b>1. Get the file from OneDrive</b><a class="b" target="_blank" rel="noopener" href="'+esc(CFG.url)+'">Open it in OneDrive</a><small>'+esc(CFG.file)+'. In Excel: File, Create a copy, Download a copy. Then close it.</small></div>'+
+      '<div class="st"><b>2. Choose it here</b><label class="b p" for="xcf">Choose the Excel file</label><input type="file" id="xcf" accept=".xlsx"><div class="m" id="xcm" hidden aria-live="polite"></div></div>'+
+      '<div class="st"><b>3. Put it back in OneDrive</b><button type="button" id="xcs"'+(st.blob?' class="p"':' hidden')+'>Save the copied file</button><small>Upload it to the same folder with the same name, and press Replace. Do the three steps in one go.</small></div></div>';
+    $('#xcx').onclick=function(){e.remove();if(st.dirty&&CFG.after)CFG.after()};$('#xcf').onchange=function(){if(this.files[0])go(this.files[0])};$('#xcs').onclick=save;
+    [].forEach.call(e.querySelectorAll('[data-m]'),function(b){b.onclick=function(){if(x){say('This is set on GitHub right now.');return}var v=b.getAttribute('data-m'),old=st.main;st.main=v;draw();srv('xcMainSet',v).catch(function(er){st.main=old;draw();say(er.message||String(er))})}})}
+  function save(){var a=document.createElement('a');a.href=URL.createObjectURL(st.blob);a.download=CFG.file;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},60000)}
+  function run(buf,ask){var B,P,g;return Promise.all([book(new Uint8Array(buf)),srv('xcRead'),gh()]).then(function(r){B=r[0];g=r[1];st.gh=r[2];if(r[2]!=='app')g.main=r[2];st.main=g.main;var miss=g.spec.tabs.filter(function(s){return !B.sh[s.t]});if(miss.length>g.spec.tabs.length/2)throw new Error('This is not the '+CFG.file+' workbook. Nothing was changed.');return plan(B,g)})
+      .then(function(p){P=p;var o={add:P.add,set:P.set,ms:P.ms,note:P.n.fromGoogle+' rows into Excel, main copy '+g.main};if(!P.ms.length&&!Object.keys(P.add).length&&!Object.keys(P.set).length&&!P.n.fromGoogle&&!P.n.differ)return {bad:[]};return (ask?ask(P.n):Promise.resolve(true)).then(function(yes){if(!yes)throw new Error('Stopped. Nothing was changed.');return srv('xcWrite',o)})}).then(function(w){return build(B,P).then(function(b){return {n:P.n,w:w,blob:b,P:P}})})}
+  var words=function(n){return n.fromExcel+' new from Excel, '+n.fromGoogle+' new from Google, '+n.differ+' different'+(n.answers?', '+n.answers+' Microsoft Form answers':'')};
+  function ask(n){say('Found: '+words(n)+'.\nIs that about right?');return new Promise(function(ok){var d=document.createElement('div');d.className='two';d.style.marginTop='10px';d.innerHTML='<button type="button" class="p" id="xcy">Copy now</button><button type="button" id="xcn">Stop</button>';$('#xcm').after(d);$('#xcy').onclick=function(){d.remove();say('Copying…');ok(true)};$('#xcn').onclick=function(){d.remove();ok(false)}})}
+  function go(f){st.blob=null;say('Reading both copies…');f.arrayBuffer().then(function(b){return run(b,ask)}).then(function(r){st.blob=r.blob;st.dirty=1;draw();var n=r.n;say((n.fromExcel+n.fromGoogle+n.differ+n.answers?'Copied.\n'+words(n):'Both copies already match.')+(r.w.bad&&r.w.bad.length?'\nNeeds a look: '+r.w.bad.slice(0,2).join(' '):'')+'\nNow do step 3.')}).catch(function(e){say((e&&e.message)||String(e))})}
+  function open(){st={};draw();Promise.all([srv('xcMainGet'),gh()]).then(function(r){st.gh=r[1];st.main=r[1]==='app'?r[0]:r[1];draw()}).catch(function(e){say((e&&e.message)||String(e))})}
+  return {open:open,run:run,cfg:CFG}
+})();
+</script>
 </body>
 </html>

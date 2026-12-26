@@ -23,7 +23,7 @@
  * (20 Dec) Cache version only: pe-2026-12-18 -> pe-2026-12-20 (back to the 18 Dec screens, Tomorrow card always shows).
  * (22 Dec) Cache version only: pe-2026-12-20 -> pe-2026-12-22 (draft 4 look: Home Today | My year, Q4 review).
  */
-var CACHE = 'pe-2026-12-24-sheet', BADGE = 'pebadge';
+var CACHE = 'pe-2026-12-26-excel', BADGE = 'pebadge';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 var WAIT = 4000;
 
